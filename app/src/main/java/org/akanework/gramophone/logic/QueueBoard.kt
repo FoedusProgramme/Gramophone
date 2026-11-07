@@ -26,11 +26,14 @@ import android.os.Parcel
 import android.util.Log
 import androidx.compose.ui.util.fastFirstOrNull
 import androidx.core.os.BundleCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.BundleListRetriever
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Player.REPEAT_MODE_OFF
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.akanework.gramophone.logic.utils.CircularShuffleOrder
 import org.akanework.gramophone.logic.utils.MediaItemList
 
