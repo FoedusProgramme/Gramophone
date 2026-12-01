@@ -18,20 +18,28 @@
 package org.akanework.gramophone.ui.components.player
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -45,9 +53,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -138,28 +149,87 @@ private fun SpeedDialog(cb: PlayerDialogCallbacks, onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                 )
-                Slider(
-                    value = tempo,
-                    onValueChange = {
-                        tempo = it
-                        if (locked) pitch = it
-                        cb.setSpeedPitch(tempo, pitch)
-                    },
-                    valueRange = SPEED_MIN..SPEED_MAX,
-                    steps = SPEED_STEPS,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Slider(
+                        value = tempo,
+                        onValueChange = {
+                            tempo = it
+                            if (locked) pitch = it
+                            cb.setSpeedPitch(tempo, pitch)
+                        },
+                        valueRange = SPEED_MIN..SPEED_MAX,
+                        steps = SPEED_STEPS,
+                        modifier = Modifier.weight(1f, false)
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
+                    Column {
+                        IncrementButton(
+                            value = tempo,
+                            valueRange = SPEED_MIN..SPEED_MAX,
+                            increase = true,
+                        ) {
+                            tempo += 0.01f
+                            if (locked) pitch = tempo
+                            cb.setSpeedPitch(tempo, pitch)
+                        }
+                        IncrementButton(
+                            value = tempo,
+                            valueRange = SPEED_MIN..SPEED_MAX,
+                            increase = false,
+                        ) {
+                            tempo -= 0.01f
+                            if (locked) pitch = tempo
+                            cb.setSpeedPitch(tempo, pitch)
+                        }
+                    }
+                }
                 Text(
                     stringResource(R.string.tempo_pitch_value, stringResource(R.string.pitch), pitch),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                 )
-                Slider(
-                    value = pitch,
-                    enabled = !locked,
-                    onValueChange = { pitch = it; cb.setSpeedPitch(tempo, pitch) },
-                    valueRange = SPEED_MIN..SPEED_MAX,
-                    steps = SPEED_STEPS,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Slider(
+                        value = pitch,
+                        enabled = !locked,
+                        onValueChange = {
+                            pitch = it
+                            cb.setSpeedPitch(tempo, pitch)
+                        },
+                        valueRange = SPEED_MIN..SPEED_MAX,
+                        steps = SPEED_STEPS,
+                        modifier = Modifier.weight(1f, false)
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
+                    Column {
+                        IncrementButton(
+                            value = pitch,
+                            valueRange = SPEED_MIN..SPEED_MAX,
+                            increase = true,
+                        ) {
+                            pitch += 0.01f
+                            cb.setSpeedPitch(tempo, pitch)
+                        }
+                        IncrementButton(
+                            value = pitch,
+                            valueRange = SPEED_MIN..SPEED_MAX,
+                            increase = false,
+                        ) {
+                            pitch -= 0.01f
+                            cb.setSpeedPitch(tempo, pitch)
+                        }
+                    }
+                }
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -203,6 +273,41 @@ private fun SpeedDialog(cb: PlayerDialogCallbacks, onDismiss: () -> Unit) {
                 }) { Text(stringResource(android.R.string.ok)) }
             }
         },
+    )
+}
+
+@Composable
+private fun IncrementButton(
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    increase: Boolean,
+    icon: ImageVector = if (increase) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+    onClick: () -> Unit
+) {
+    val radius = 8.dp
+    val shape = if (increase) {
+        RoundedCornerShape(topStart = radius, topEnd = radius)
+    } else {
+        RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
+    }
+    val canStep = if (increase) {
+        value < valueRange.endInclusive
+    } else {
+        value > valueRange.start
+    }
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSecondaryContainer
+            .copy(alpha = if (canStep) 1f else 0.38f),
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.secondaryContainer, shape)
+            .clickable(
+                enabled = canStep,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .size(width = 32.dp, height = 24.dp)
     )
 }
 
