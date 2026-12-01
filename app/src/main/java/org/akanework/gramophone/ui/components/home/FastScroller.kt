@@ -426,7 +426,7 @@ private fun FastScroller(
                 ) {
                     Box(
                         Modifier
-                            .width(12.dp)
+                            .width(10.dp)
                             .height(THUMB_HEIGHT)
                             .clip(RoundedCornerShape(2.dp))
                             .background(MaterialTheme.colorScheme.outlineVariant),
