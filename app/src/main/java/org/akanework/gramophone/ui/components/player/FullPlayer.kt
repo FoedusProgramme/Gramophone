@@ -637,6 +637,7 @@ private fun ProgressSection(
     val duration = durationMs.coerceAtLeast(1L)
     val liveFraction = (positionMs.toFloat() / duration).coerceIn(0f, 1f)
     val fraction = scrub ?: liveFraction
+    var showRemaining = rememberBooleanPreference("show_remaining_time", false)
     val displayPositionMs = scrub?.let { (it * duration).toLong() } ?: positionMs
     val defaultProgressBar = rememberBooleanPreference("default_progress_bar", false).value
 
@@ -713,13 +714,19 @@ private fun ProgressSection(
             }
             Spacer(Modifier.weight(1f))
         }
-        TimeText(CalculationUtils.convertDurationToTimeStamp(durationMs), timeColor, 14.sp)
+        val endTime = if (showRemaining.value) durationMs - displayPositionMs else durationMs
+        TimeText(CalculationUtils.convertDurationToTimeStamp(endTime), timeColor, 14.sp,
+            modifier = Modifier.clickable(
+                interactionSource = null,
+                indication = null,
+                onClick = { showRemaining.set(!showRemaining.value) },
+            ))
     }
 }
 
 /** A line of the time row, in [color] read in the draw phase. */
 @Composable
-private fun TimeText(text: String, color: ColorProducer, fontSize: TextUnit) {
+private fun TimeText(text: String, color: ColorProducer, fontSize: TextUnit, modifier: Modifier = Modifier) {
     BasicText(
         text,
         style = LocalTextStyle.current.copy(
@@ -728,6 +735,7 @@ private fun TimeText(text: String, color: ColorProducer, fontSize: TextUnit) {
             lineHeight = TIME_LINE_HEIGHT,
         ),
         color = color,
+        modifier = modifier,
     )
 }
 
