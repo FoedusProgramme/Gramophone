@@ -33,6 +33,7 @@ import org.akanework.gramophone.ui.LibraryAdapterTypes
 import org.akanework.gramophone.ui.actions.AppActionEnv
 import org.akanework.gramophone.ui.actions.LibraryActions
 import org.akanework.gramophone.ui.actions.PlaylistDialogs
+import org.akanework.gramophone.ui.actions.QueueDialogs
 import org.akanework.gramophone.ui.components.compose.booleanFlow
 import org.akanework.gramophone.ui.library.LayoutType
 import org.akanework.gramophone.ui.library.MediaItemHelper
@@ -157,8 +158,8 @@ sealed class LibraryTabSpec<T : Any>(
                     env, state.items, position, queueTitleOf(env, state),
                     openPlayerIfCurrent = state.spec.opensPlayerIfCurrent,
                 )
-                LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, listOf(item))
-                LibraryMenuAction.AddToQueue -> LibraryActions.addToQueue(env, listOf(item))
+                LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, item)
+                LibraryMenuAction.AddToQueue -> QueueDialogs.addToQueue(env, item)
                 LibraryMenuAction.GoToAlbum -> LibraryActions.goToAlbum(env, item)
                 LibraryMenuAction.GoToArtist -> LibraryActions.goToArtist(env, item)
                 LibraryMenuAction.Details -> LibraryActions.showDetails(env, item)
@@ -166,7 +167,7 @@ sealed class LibraryTabSpec<T : Any>(
                     env, listOf(item), R.string.delete_really, item.mediaMetadata.title
                 )
                 LibraryMenuAction.Share -> LibraryActions.share(env, item)
-                LibraryMenuAction.AddToPlaylist -> PlaylistDialogs.addToPlaylist(env, item)
+                LibraryMenuAction.AddToPlaylist -> QueueDialogs.addToQueue(env, item)
                 LibraryMenuAction.Rename -> {}
             }
         }
@@ -245,7 +246,7 @@ sealed class LibraryTabSpec<T : Any>(
                     env, item.songList, queueTitleOf(env, state)
                 )
                 LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, item.songList)
-                LibraryMenuAction.AddToQueue -> LibraryActions.addToQueue(env, item.songList)
+                LibraryMenuAction.AddToQueue -> QueueDialogs.addToQueue(env, item.songList)
                 LibraryMenuAction.Delete -> LibraryActions.deleteSongs(
                     env, item.songList, R.string.delete_really, item.title
                 )
@@ -295,7 +296,7 @@ sealed class LibraryTabSpec<T : Any>(
                     env, item.songList, queueTitleOf(env, state)
                 )
                 LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, item.songList)
-                LibraryMenuAction.AddToQueue -> LibraryActions.addToQueue(env, item.songList)
+                LibraryMenuAction.AddToQueue -> QueueDialogs.addToQueue(env, item.songList)
                 LibraryMenuAction.Delete -> LibraryActions.deleteSongs(
                     env, item.songList, R.string.delete_really_artist, item.title
                 )
@@ -337,7 +338,7 @@ sealed class LibraryTabSpec<T : Any>(
                     env, item.songList, queueTitleOf(env, state)
                 )
                 LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, item.songList)
-                LibraryMenuAction.AddToQueue -> LibraryActions.addToQueue(env, item.songList)
+                LibraryMenuAction.AddToQueue -> QueueDialogs.addToQueue(env, item.songList)
                 else -> {}
             }
         }
@@ -376,7 +377,7 @@ sealed class LibraryTabSpec<T : Any>(
                     env, item.songList, queueTitleOf(env, state)
                 )
                 LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, item.songList)
-                LibraryMenuAction.AddToQueue -> LibraryActions.addToQueue(env, item.songList)
+                LibraryMenuAction.AddToQueue -> QueueDialogs.addToQueue(env, item.songList)
                 else -> {}
             }
         }
@@ -442,7 +443,7 @@ sealed class LibraryTabSpec<T : Any>(
                     env, item.songList, queueTitleOf(env, state)
                 )
                 LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, item.songList)
-                LibraryMenuAction.AddToQueue -> LibraryActions.addToQueue(env, item.songList)
+                LibraryMenuAction.AddToQueue -> QueueDialogs.addToQueue(env, item.songList)
                 LibraryMenuAction.Delete -> LibraryActions.deletePlaylist(env, item)
                 LibraryMenuAction.Rename -> LibraryActions.renamePlaylist(env, item)
                 else -> {}

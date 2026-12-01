@@ -1018,7 +1018,7 @@
     <!-- Tooltip of plus button in playlist list to create a new playlist. Also used in playlist
      selection dialog after user pressed "Add to playlist" on a song. -->
     <string name="create_playlist">Create playlist…</string>
-    <!-- Context menu item to rename a playlist -->
+    <!-- Context menu item to rename a playlist or queue-->
     <string name="rename">Rename</string>
     <!-- Loading message if user asked to refresh songs -->
     <string name="refreshing_wait">Refreshing, please wait…</string>
@@ -1253,4 +1253,10 @@ supporting local search. This string is displayed in the search bar when using G
     <string name="loading_playlists">Loading playlists...</string>
     <!-- Option to enable reordering mode for items in a list -->
     <string name="edit_mode">Enter edit mode</string>
+    <!-- used in queue selection dialog after user pressed "Add to queue" on a song. -->
+    <string name="create_queue">Create queue…</string>
+    <!-- Context menu item to add song to queue -->
+    <string name="loading_wait">Loading…</string>
+    <!-- Text field hint used for dialog where queue is renamed or created -->
+    <string name="queue_name">Name of queue</string>
 </resources>

@@ -30,6 +30,7 @@ import org.akanework.gramophone.logic.library.DeleteResult
 import org.akanework.gramophone.logic.requireMediaStoreId
 import org.akanework.gramophone.logic.setMediaItemsSeamlessly
 import org.akanework.gramophone.logic.setMediaItemsWithTitle
+import org.akanework.gramophone.ui.actions.QueueDialogs.addToQueue
 import org.akanework.gramophone.ui.components.compose.AppDialog
 import org.akanework.gramophone.ui.nav.AlbumKey
 import org.akanework.gramophone.ui.nav.ArtistKey
@@ -126,14 +127,9 @@ object LibraryActions {
         }
     }
 
-    fun playNext(env: AppActionEnv, items: List<MediaItem>) {
-        val mediaController = env.player ?: return
-        mediaController.addMediaItems(mediaController.currentMediaItemIndex + 1, items)
-    }
+    fun playNext(env: AppActionEnv, item: MediaItem) = addToQueue(env, listOf(item), true)
 
-    fun addToQueue(env: AppActionEnv, items: List<MediaItem>) {
-        env.player?.addMediaItems(items)
-    }
+    fun playNext(env: AppActionEnv, items: List<MediaItem>) = addToQueue(env, items, true)
 
     fun openAlbum(env: AppActionEnv, id: Long?) = env.navigate(AlbumKey(id))
     fun openGenre(env: AppActionEnv, id: Long?) = env.navigate(GenreKey(id))

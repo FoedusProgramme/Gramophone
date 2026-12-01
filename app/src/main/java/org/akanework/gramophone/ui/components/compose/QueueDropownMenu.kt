@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.debounce
 import org.akanework.gramophone.BuildConfig
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.MultiQueueObject
-import org.akanework.gramophone.ui.actions.PlaylistDialogs
+import org.akanework.gramophone.ui.actions.QueueDialogs
 import org.akanework.gramophone.ui.actions.rememberAppActionEnv
 import org.akanework.gramophone.ui.player.components.MqState
 
@@ -133,7 +133,7 @@ fun QueueDropdownMenu(
                 action = {
                     mqState.addToPlaylist(if (mq == mqState.activeQueue?.second) -1 else id)
                         ?.let { items ->
-                            PlaylistDialogs.addToPlaylist(env, items)
+                            QueueDialogs.addToQueue(env, items)
                         }
                 },
             ),

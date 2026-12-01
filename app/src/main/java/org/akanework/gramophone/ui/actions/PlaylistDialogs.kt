@@ -117,20 +117,22 @@ object PlaylistDialogs {
                     if (it is Favorite) env.getString(R.string.playlist_favourite) else
                         it.title ?: it.path?.absolutePath ?: it.id.toString()
                 } + env.getString(R.string.create_playlist)
-                env.dialogs.show(AppDialog.Choice(
-                    title = env.getString(R.string.add_to_playlist),
-                    icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
-                    items = names,
-                ) { chosen ->
-                    if (playlists.size == chosen) {
-                        playlistNameDialog(env, R.string.create_playlist, "",
-                            { ItemManipulator.getDefaultPlaylistFile(it) }) { file ->
-                            env.writes.addToNewPlaylist(file, songs)
+                env.dialogs.show(
+                    AppDialog.Choice(
+                        title = env.getString(R.string.add_to_playlist),
+                        icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
+                        items = names,
+                    ) { chosen ->
+                        if (playlists.size == chosen) {
+                            playlistNameDialog(
+                                env, R.string.create_playlist, "",
+                                { ItemManipulator.getDefaultPlaylistFile(it) }) { file ->
+                                env.writes.addToNewPlaylist(file, songs)
+                            }
+                            return@Choice
                         }
-                        return@Choice
-                    }
-                    env.writes.addToPlaylist(playlists[chosen].id!!, songs)
-                })
+                        env.writes.addToPlaylist(playlists[chosen].id!!, songs)
+                    })
             }
         }
     }
@@ -142,21 +144,24 @@ object PlaylistDialogs {
         nameToFile: (String) -> File,
         then: (File) -> Unit
     ) {
-        env.dialogs.show(AppDialog.TextInput(
-            title = env.getString(title),
-            initial = initialValue,
-            hint = env.getString(R.string.playlist_name),
-            validate = { name ->
-                val hasForbidden = name.any { it in "/\\:*?\"<>|" || it.code <= 0x1F || it.code == 0x7F }
-                when {
-                    hasForbidden -> env.getString(R.string.forbidden_symbol_error)
-                    name.isBlank() -> null
-                    withContext(Dispatchers.IO) { nameToFile(name).exists() } ->
-                        env.getString(R.string.another_with_name)
-                    else -> null
-                }
-            },
-            onConfirm = { name -> then(nameToFile(name)) },
-        ))
+        env.dialogs.show(
+            AppDialog.TextInput(
+                title = env.getString(title),
+                initial = initialValue,
+                hint = env.getString(R.string.queue_name),
+                validate = { name ->
+                    val hasForbidden = name.any { it in "/\\:*?\"<>|" || it.code <= 0x1F || it.code == 0x7F }
+                    when {
+                        hasForbidden -> env.getString(R.string.forbidden_symbol_error)
+                        name.isBlank() -> null
+                        withContext(Dispatchers.IO) { nameToFile(name).exists() } ->
+                            env.getString(R.string.another_with_name)
+
+                        else -> null
+                    }
+                },
+                onConfirm = { name -> then(nameToFile(name)) },
+            )
+        )
     }
 }
