@@ -84,6 +84,7 @@ fun MiniPlayer(
     cookieCover: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
     val windowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
 
     val expanded = MaterialTheme.colorScheme.surfaceContainerLow
@@ -150,7 +151,7 @@ fun MiniPlayer(
                     ) {
                         PlayerArtwork(
                             playerState = playerState,
-                            requestWidth = maxHeight.value,
+                            requestWidth = with(density) { maxHeight.toPx() },
                             cookieCover = cookieCover,
                             roundedCornerSize = MINI_ARTWORK_CORNER,
                             onClick = actions.openSongDetails

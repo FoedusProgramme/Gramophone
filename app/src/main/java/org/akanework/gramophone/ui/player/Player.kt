@@ -22,6 +22,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,7 +38,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import org.akanework.gramophone.ui.MediaControllerViewModel
 import org.akanework.gramophone.ui.components.compose.BottomSheet
 import org.akanework.gramophone.ui.components.compose.BottomSheetState
@@ -183,7 +184,7 @@ fun BottomSheetPlayer(
 
 
 @Composable
-fun PortraitPlayer(
+fun BoxWithConstraintsScope.PortraitPlayer(
     sheetState: BottomSheetState,
     playerLayout: PlayerLayout,
     playerState: PlayerSheetPlayerState,
@@ -198,6 +199,9 @@ fun PortraitPlayer(
     val (playerInsets, queueInsets, dualPane, fullHeight, mqEnabled, cookieCover, miniPlayerHeight, queueHeight,
         expandedArtCorner) = playerLayout
     val lyricsCovering by remember(lyrics) { derivedStateOf { lyrics.covering } }
+
+    val maxH = this.maxHeight
+
     Column(
         modifier = Modifier
             .windowInsetsPadding(playerInsets)
@@ -210,34 +214,30 @@ fun PortraitPlayer(
         TopButtonRow(playerState, actions, scheme, onOpenDialog)
         Spacer(Modifier.height(ART_TOP_GAP))
 
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(32.dp)
-                .aspectRatio(1f)
-        ) {
-            PlayerArtwork(
-                playerState = playerState,
-                requestWidth = maxHeight.value,
-                cookieCover = cookieCover,
-                roundedCornerSize = expandedArtCorner,
-                onClick = {
-                    sheetState.collapseSoft()
-                    actions.openSongDetails()
+        if (maxH > 600.dp) {
+            BoxWithConstraints(
+                modifier = Modifier
+                    .padding(32.dp) // TODO: padding on container, no padding on art and other elements to maximize size on tony screens
+                    .weight(1f, false)
+            ) {
+                val size = min(this.maxWidth, this.maxHeight).let {
+                    with(density) { it.toPx() }
                 }
-            )
+                PlayerArtwork(
+                    playerState = playerState,
+                    requestWidth = size,
+                    cookieCover = cookieCover,
+                    roundedCornerSize = expandedArtCorner,
+                    onClick = {
+                        sheetState.collapseSoft()
+                        actions.openSongDetails()
+                    }
+                )
+            }
         }
-
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center,
-        ) {
-            PlayerControls(
-                playerState, actions, scheme, onOpenDialog, 36.dp, Modifier.fillMaxWidth(),
-            )
-        }
+        PlayerControls(
+            playerState, actions, scheme, onOpenDialog, 36.dp, Modifier.fillMaxWidth(),
+        )
     }
 
     val qHeaderTopOffset = with(density) { queueInsets.getTop(density).toDp() }
@@ -274,7 +274,7 @@ fun PortraitPlayer(
 
 
 @Composable
-fun LandscapePlayer(
+fun BoxWithConstraintsScope.LandscapePlayer(
     sheetState: BottomSheetState,
     playerLayout: PlayerLayout,
     playerState: PlayerSheetPlayerState,
@@ -332,9 +332,12 @@ fun LandscapePlayer(
                 .padding(32.dp)
                 .aspectRatio(1f)
         ) {
+            val size = min(this.maxWidth, this.maxHeight).let {
+                with(density) { it.toPx() }
+            }
             PlayerArtwork(
                 playerState = playerState,
-                requestWidth = maxHeight.value,
+                requestWidth = size,
                 cookieCover = cookieCover,
                 roundedCornerSize = expandedArtCorner,
                 onClick = {
