@@ -38,6 +38,8 @@ interface FileNode {
                 ?: Long.MIN_VALUE).let {
             if (it == Long.MIN_VALUE) null else it
         }
+
+    fun getSongsRecursive(): List<MediaItem> = songList + folderList.map { it.value.getSongsRecursive() }.flatten()
 }
 
 object EmptyFileNode : FileNode {

@@ -1259,4 +1259,8 @@ supporting local search. This string is displayed in the search bar when using G
     <string name="loading_wait">Loading…</string>
     <!-- Text field hint used for dialog where queue is renamed or created -->
     <string name="queue_name">Name of queue</string>
+    <plurals name="folder_song_count" translatable="false">
+        <item quantity="one">%1$d Song, %2$d Total</item>
+        <item quantity="other">%1$d Songs, %2$d Total</item>
+    </plurals>
 </resources>

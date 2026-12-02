@@ -183,6 +183,8 @@ fun FolderTabScreen(
         val showParent = animatedPage.path.isNotEmpty()
         val folders = animatedPage.folders
         val items = animatedPage.songs
+        val allItems = items + folders.flatMap { it.getSongsRecursive() }
+
         val keys = remember(items) { uniqueKeys(items) { "song:" + it.mediaId } }
         val songsHeaderIndex = songsHeaderIndex(animatedPage)
 
@@ -231,16 +233,21 @@ fun FolderTabScreen(
                 )
             }
             item(key = "songs-header", span = { GridItemSpan(maxLineSpan) }) {
-                val count = items.size
+                val folderCount = items.size
+                val totalCount = allItems.size
                 val queueTitle = animatedPage.title
                 LibraryHeader(
                     modifier = Modifier.libraryItemCard(
-                        libraryItemShape(bottomStart = items.isEmpty(), bottomEnd = items.isEmpty())
+                        libraryItemShape(bottomStart = allItems.isEmpty(), bottomEnd = allItems.isEmpty())
                     ),
-                    counterText = pluralStringResource(R.plurals.songs, count, count),
+                    counterText = if (folders.isEmpty()) {
+                        pluralStringResource(R.plurals.songs, totalCount, totalCount)
+                    } else {
+                        pluralStringResource(R.plurals.folder_song_count, folderCount, folderCount, totalCount)
+                    },
                     onCounterClick = { goToPlayingSong(animatedPage) },
-                    onPlayAll = { LibraryActions.playAll(env, items, queueTitle) },
-                    onShuffleAll = { LibraryActions.shuffleAll(env, items, queueTitle) },
+                    onPlayAll = { LibraryActions.playAll(env, allItems, queueTitle) },
+                    onShuffleAll = { LibraryActions.shuffleAll(env, allItems, queueTitle) },
                     onSort = { songSortOpen = true },
                     onJumpUp = { scrollTo(gridState, 0) },
                     sortMenu = {
