@@ -42,7 +42,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +57,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -63,7 +67,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import org.akanework.gramophone.R
 import org.akanework.gramophone.ui.components.compose.LibraryIconButton
+import org.akanework.gramophone.ui.state.LibraryMenuAction
 import org.akanework.gramophone.ui.theme.LocalCardSurface
 
 /** Centre like the View framework does: integer division, i.e. the odd pixel goes to the end. */
@@ -263,7 +269,9 @@ fun LibraryListRow(
         if (leading is ListRowLeading.Number) {
             Box(
                 // Aligns with the 24dp start margin of the page title.
-                Modifier.padding(start = LIST_COVER_START).width(28.dp),
+                Modifier
+                    .padding(start = LIST_COVER_START)
+                    .width(28.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 SingleLineText(leading.number.toString(), 15.sp, 500, colors.subtitle)
@@ -275,12 +283,15 @@ fun LibraryListRow(
                 defaultCover = defaultCover,
                 cornerRadius = LIST_ROUND_CORNER_SIZE,
                 // After a number, the number's box already holds the gap.
-                modifier = Modifier.padding(start = if (numbered) 0.dp else LIST_COVER_START)
+                modifier = Modifier
+                    .padding(start = if (numbered) 0.dp else LIST_COVER_START)
                     .size(46.dp),
             )
         }
         Column(
-            Modifier.weight(1f).padding(start = if (leading.showsCover) 16.dp else 4.dp),
+            Modifier
+                .weight(1f)
+                .padding(start = if (leading.showsCover) 16.dp else 4.dp),
         ) {
             SingleLineText(
                 title, 14.sp, 500, colors.title,
@@ -350,7 +361,9 @@ fun LibraryGridCard(
                 .aspectRatio(1f),
         )
         Row(
-            Modifier.fillMaxWidth().height(labelHeight + GRID_CARD_MARGIN_LABEL * 2),
+            Modifier
+                .fillMaxWidth()
+                .height(labelHeight + GRID_CARD_MARGIN_LABEL * 2),
             verticalAlignment = FloorCenterVertically,
         ) {
             // Not given the block's height, so a taller fallback font centres instead of clipping.
@@ -382,9 +395,14 @@ fun LibraryGridCard(
 fun LibraryFolderRow(
     title: String,
     subtitle: String,
-    onClick: () -> Unit,
+    hasMenu: Boolean,
     modifier: Modifier = Modifier,
+    actions: List<LibraryMenuAction>,
+    onAction: (LibraryMenuAction) -> Unit,
+    colors: LibraryRowColors = defaultLibraryRowColors(),
+    onClick: () -> Unit,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
         modifier
             .fillMaxWidth()
@@ -394,20 +412,48 @@ fun LibraryFolderRow(
                 indication = null,
                 onClick = onClick,
             )
-            .padding(start = 24.dp, end = 54.dp),
+            .padding(start = LIST_ROW_PADDING, end = LIST_ROW_PADDING),
         verticalAlignment = FloorCenterVertically,
     ) {
-        Box(Modifier.size(50.dp).clip(RoundedCornerShape(LIST_ROUND_CORNER_SIZE))) {
+        Box(Modifier
+            .size(50.dp)
+            .clip(RoundedCornerShape(LIST_ROUND_CORNER_SIZE))) {
             Icon(
                 imageVector = Icons.Outlined.Folder,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxSize().padding(10.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(10.dp),
             )
         }
-        Column(Modifier.weight(1f).padding(start = 18.dp)) {
+        Column(Modifier
+            .weight(1f)
+            .padding(start = 18.dp)) {
             SingleLineText(title, 17.sp, 400, MaterialTheme.colorScheme.onSurface)
             SingleLineText(subtitle, 14.sp, 400, MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (hasMenu) {
+            Box {
+                LibraryIconButton(
+                    icon = Icons.Outlined.MoreVert,
+                    iconSize = 24.dp,
+                    tint = colors.icon,
+                    onClick = { menuOpen = true },
+                )
+                LibraryItemSheet(
+                    expanded = menuOpen,
+                    onDismiss = { menuOpen = false },
+                    title = title,
+                    subtitle = subtitle,
+                    category = stringResource( R.string.folders),
+                    cover = null,
+                    defaultCover = R.drawable.ic_folder,
+                    actions = actions,
+                    onPlay = { onAction(LibraryMenuAction.Play) },
+                    onAction = onAction,
+                )
+            }
         }
     }
 }

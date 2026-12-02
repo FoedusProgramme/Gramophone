@@ -55,6 +55,8 @@ import androidx.media3.common.MediaItem
 import kotlinx.coroutines.launch
 import org.akanework.gramophone.R
 import org.akanework.gramophone.ui.actions.LibraryActions
+import org.akanework.gramophone.ui.actions.PlaylistDialogs
+import org.akanework.gramophone.ui.actions.QueueDialogs
 import org.akanework.gramophone.ui.actions.rememberAppActionEnv
 import org.akanework.gramophone.ui.components.home.DECOR_HEIGHT
 import org.akanework.gramophone.ui.components.home.FOLDER_CARD_HEIGHT
@@ -72,6 +74,7 @@ import org.akanework.gramophone.ui.components.home.libraryItemShape
 import org.akanework.gramophone.ui.library.isGrid
 import org.akanework.gramophone.ui.state.FolderPage
 import org.akanework.gramophone.ui.state.FolderTabState
+import org.akanework.gramophone.ui.state.LibraryMenuAction
 
 /** Folder page transition: the slide, and the outgoing page's fade-out before the incoming fade-in. */
 private const val FOLDER_SLIDE_MS = 200
@@ -218,18 +221,40 @@ fun FolderTabScreen(
                     LibraryFolderRow(
                         title = stringResource(R.string.upper_folder),
                         subtitle = "",
+                        hasMenu = false,
                         onClick = { state.enter(null) },
                         modifier = Modifier.libraryItemCard(),
+                        actions = listOf(),
+                        onAction = { },
                     )
                 }
             }
             items(folders, key = { "folder:" + it.folderName }, span = { GridItemSpan(maxLineSpan) }) { node ->
-                val n = node.folderList.size + node.songList.size
+                val songs = node.getSongsRecursive()
                 LibraryFolderRow(
                     title = node.folderName,
-                    subtitle = pluralStringResource(R.plurals.items, n, n),
+                    subtitle = pluralStringResource(R.plurals.songs, songs.size, songs.size),
+                    hasMenu = true,
                     onClick = { state.enter(node.folderName) },
-                    modifier = Modifier.animateItem().libraryItemCard(),
+                    modifier = Modifier
+                        .animateItem()
+                        .libraryItemCard(),
+                    actions = buildList {
+                        add(LibraryMenuAction.PlayNext)
+                        add(LibraryMenuAction.AddToQueue)
+                        add(LibraryMenuAction.AddToPlaylist)
+                    },
+                    onAction = { action ->
+                        when (action) {
+                            LibraryMenuAction.Play -> LibraryActions.playAll(
+                                env, songs, node.folderName
+                            )
+                            LibraryMenuAction.PlayNext -> LibraryActions.playNext(env, songs)
+                            LibraryMenuAction.AddToQueue -> QueueDialogs.addToQueue(env,songs)
+                            LibraryMenuAction.AddToPlaylist -> PlaylistDialogs.addToPlaylist(env, songs)
+                            else -> {}
+                        }
+                    }
                 )
             }
             item(key = "songs-header", span = { GridItemSpan(maxLineSpan) }) {
