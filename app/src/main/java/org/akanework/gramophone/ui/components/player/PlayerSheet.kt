@@ -245,9 +245,9 @@ fun PlayerSheet(
         val isWideLandscape = maxWidth >= WIDE_LANDSCAPE_MIN_WIDTH.dp && maxWidth > maxHeight
         val pageCorner = deviceScreenCornerRadius()
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        val mqEnabled = remember { context.defaultPrefs.getBooleanStrict("mq_preview", false) }
+        val mqEnable = remember { context.defaultPrefs.getBooleanStrict("mq_enable", false) }
         val geometry = remember(
-            rootW, rootH, insets, isWideLandscape, isRtl, pageCorner, density, expandedArtCorner, mqEnabled,
+            rootW, rootH, insets, isWideLandscape, isRtl, pageCorner, density, expandedArtCorner, mqEnable,
         ) {
             SheetGeometry(
                 rootWidth = rootW,
@@ -261,7 +261,7 @@ fun PlayerSheet(
                 pageCorner = pageCorner,
                 expandedArtCorner = expandedArtCorner,
                 density = density,
-                mqEnabled = mqEnabled
+                mqEnabled = mqEnable
             )
         }
         // The sheet at the current progress. Only read in the layout and draw phases, so a moving

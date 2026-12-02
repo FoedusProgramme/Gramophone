@@ -320,7 +320,7 @@ fun AppRoot(
             )
         }
 
-        val playerRw = rememberBooleanPreference("player_rw", false).value
+        val playerRw = rememberBooleanPreference("player_rw", true).value
 
         if (Flags.PLAYER_REWRITE && playerRw) {
             val context = LocalContext.current
@@ -328,7 +328,7 @@ fun AppRoot(
             val windowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
             val (canSupportDualPane, canSupportFullHeight) = context.getPlayerUiCapabilities(maxWidth, maxHeight)
 
-            val mqEnable = rememberBooleanPreference("mq_preview", false).value
+            val mqEnable = rememberBooleanPreference("mq_enable", false).value
             val cookieCover = rememberBooleanPreference("cookie_cover", false).value
             val expandedArtCorner = rememberIntPreference(
                 "album_round_corner", integerResource(R.integer.round_corner_radius)

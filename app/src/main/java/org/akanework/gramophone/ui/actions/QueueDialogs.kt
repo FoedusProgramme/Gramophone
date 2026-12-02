@@ -56,7 +56,7 @@ object QueueDialogs {
             ).show()
             return
         }
-        if (!env.context.defaultPrefs.getBooleanStrict("mq_preview", false)) {
+        if (!env.context.defaultPrefs.getBooleanStrict("mq_enable", false)) {
             if (playNext) {
                 val mediaController = env.player ?: return
                 mediaController.addMediaItems(mediaController.currentMediaItemIndex + 1, items)

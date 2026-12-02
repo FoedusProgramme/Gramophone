@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.constrain
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.akanework.gramophone.logic.utils.CalculationUtils.lerp
-import org.akanework.gramophone.ui.components.home.EDITABLE_ROW_HEIGHT
 import kotlin.math.roundToInt
 
 object PlayerUtilities {

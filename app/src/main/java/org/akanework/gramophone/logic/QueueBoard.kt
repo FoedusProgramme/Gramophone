@@ -26,7 +26,6 @@ import android.os.Parcel
 import android.util.Log
 import androidx.compose.ui.util.fastFirstOrNull
 import androidx.core.os.BundleCompat
-import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.BundleListRetriever
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem

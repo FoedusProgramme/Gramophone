@@ -37,7 +37,6 @@ import org.akanework.gramophone.logic.QueueBoard
 import org.akanework.gramophone.logic.getBooleanStrict
 import org.akanework.gramophone.logic.parseQueueTitle
 import org.akanework.gramophone.logic.utils.CircularShuffleOrder
-import org.akanework.gramophone.logic.utils.Flags
 import org.akanework.gramophone.logic.utils.SemanticLyrics
 import org.json.JSONObject
 import uk.akane.libphonograph.items.EXTRA_HD_ARTWORK_URI

@@ -52,8 +52,8 @@ fun ExperimentalSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier
     val context = LocalContext.current
     val colorAccuracy = rememberBooleanPreference("color_accuracy", false)
     val offload = rememberStringPreference("offload", "0")
-    val mqPreview = rememberBooleanPreference("mq_preview", false)
-    val playerRw = rememberBooleanPreference("player_rw", false)
+    val mqEnable = rememberBooleanPreference("mq_enable", false)
+    val playerRw = rememberBooleanPreference("player_rw", true)
 
     val rows = buildList<@Composable (Shape) -> Unit> {
         add { shape ->
@@ -94,8 +94,8 @@ fun ExperimentalSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             SwitchPreferenceRow(
                 shape,
                 title = stringResource(R.string.settings_mq_enabled),
-                checked = mqPreview.value,
-                onCheckedChange = { mqPreview.set(it) },
+                checked = mqEnable.value,
+                onCheckedChange = { mqEnable.set(it) },
             )
         }
         add { shape ->

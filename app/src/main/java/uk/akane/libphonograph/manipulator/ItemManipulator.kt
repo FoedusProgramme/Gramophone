@@ -33,10 +33,10 @@ import kotlinx.coroutines.withContext
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.getFile
 import org.akanework.gramophone.logic.hasImprovedMediaStore
-import org.akanework.gramophone.logic.queryWithPending
-import org.akanework.gramophone.logic.utils.Flags
 import org.akanework.gramophone.logic.library.DeleteResult
 import org.akanework.gramophone.logic.library.PendingWrite
+import org.akanework.gramophone.logic.queryWithPending
+import org.akanework.gramophone.logic.utils.Flags
 import org.nift4.mediastorecompat.MediaStoreCompat
 import org.nift4.mediastorecompat.StorageManagerCompat
 import uk.akane.libphonograph.dynamicitem.Favorite
