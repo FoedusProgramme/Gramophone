@@ -113,11 +113,12 @@ fun BottomSheetQueue(
         },
         collapsedWidth = if (dualPane) 0.55f else 1f,
         collapsedContent = {
+            if (dualPane) return@BottomSheet
             ActionBarRow(
                 queueSheetState, playerState, actions, scheme,
                 horizontalMargin = 36.dp,
                 modifier = Modifier
-                    .fillMaxWidth(if (dualPane) 0.55f else 1f)
+                    .fillMaxWidth(1f)
                     .align(Alignment.TopStart)
                     .graphicsLayer { alpha = rowAlpha(queueSheetState.progress) },
             )

@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.min
 import org.akanework.gramophone.ui.MediaControllerViewModel
 import org.akanework.gramophone.ui.components.compose.BottomSheet
 import org.akanework.gramophone.ui.components.compose.BottomSheetState
+import org.akanework.gramophone.ui.components.compose.bottomSheetDrag
 import org.akanework.gramophone.ui.components.compose.rememberBottomSheetState
 import org.akanework.gramophone.ui.components.lyrics.LyricsOverlay
 import org.akanework.gramophone.ui.components.lyrics.LyricsOverlayState
@@ -77,8 +78,10 @@ import org.akanework.gramophone.ui.components.player.TopButtonRow
 import org.akanework.gramophone.ui.components.player.nowPlayingColors
 import org.akanework.gramophone.ui.components.player.rememberAnimatedColorScheme
 import org.akanework.gramophone.ui.components.player.rememberArtworkColorScheme
+import org.akanework.gramophone.ui.components.player.rowAlpha
 import org.akanework.gramophone.ui.nav.NAV_TRANSITION_MS
 import org.akanework.gramophone.ui.nav.NavAxisEasing
+import org.akanework.gramophone.ui.player.components.ActionBarRow
 import org.akanework.gramophone.ui.player.components.PlayerArtwork
 import org.akanework.gramophone.ui.theme.harmonizeBy
 
@@ -293,18 +296,23 @@ fun BoxWithConstraintsScope.LandscapePlayer(
 
     val qHeaderTopOffset = with(density) { queueInsets.getTop(density).toDp() }
 
+    // Tablet nonsense.
+    val nestedSheetHax = dualPane && !dualPaneQueue && fullHeight
+    val queueSheetState = rememberBottomSheetState(
+        dismissedBound = 0.dp,
+        collapsedBound = if (dualPaneQueue) {
+            0.dp
+        } else {
+            queueHeight + if (nestedSheetHax) 12.dp + with(density) {
+                queueInsets.getTop(density).toDp()
+            } else 0.dp
+        },
+        expandedBound = sheetState.expandedBound - if (fullHeight) (QUEUE_HEADER_HEIGHT + qHeaderTopOffset) else 0.dp,
+        initialAnchor = BottomSheetState.COLLAPSED_ANCHOR,
+    )
+
     @Composable
     fun queueSheet() {
-        // Tablet nonsense.
-        val nestedSheetHax = dualPane && !dualPaneQueue && fullHeight
-        val queueSheetState = rememberBottomSheetState(
-            dismissedBound = 0.dp,
-            collapsedBound = queueHeight + if (nestedSheetHax) 12.dp + with(density) {
-                queueInsets.getTop(density).toDp()
-            } else 0.dp,
-            expandedBound = sheetState.expandedBound - if (fullHeight) (QUEUE_HEADER_HEIGHT + qHeaderTopOffset) else 0.dp,
-            initialAnchor = BottomSheetState.COLLAPSED_ANCHOR,
-        )
         BottomSheetQueue(
             queueSheetState = queueSheetState,
             playerLayout = playerLayout.copy(dualPane = dualPaneQueue),
@@ -360,14 +368,26 @@ fun BoxWithConstraintsScope.LandscapePlayer(
                 onOpenDialog,
                 28.dp,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = QueueHeight)
-                    .heightIn(min = 200.dp),
+                    .padding(bottom = if (dualPaneQueue) 0.dp else QueueHeight)
+                    .heightIn(min = 200.dp)
+                    .then (if (dualPaneQueue) Modifier.weight(1f, false) else Modifier).fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
             )
 
-            // draw queue right pane (not mq + landscape)
-            if (!dualPaneQueue) {
+            if (dualPaneQueue) {
+                ActionBarRow(
+                    queueSheetState, playerState, actions, scheme,
+                    horizontalMargin = 36.dp,
+                    modifier = Modifier
+                        .fillMaxWidth(1f)
+                        .graphicsLayer {
+                            alpha = rowAlpha(queueSheetState.progress)
+                            translationY = -queueSheetState.value.toPx()
+                        }
+                        .bottomSheetDrag(queueSheetState),
+                )
+            } else {
+                // draw queue right pane (not mq + landscape)
                 queueSheet()
             }
         }

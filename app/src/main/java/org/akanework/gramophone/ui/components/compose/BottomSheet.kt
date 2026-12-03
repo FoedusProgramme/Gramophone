@@ -112,36 +112,10 @@ fun BottomSheet(
             )
             layout(constraints.maxWidth, constraints.maxHeight) {
                 val y = constraints.maxHeight - state.value.roundToPx()
-                if (collapsedWidth == 1f) {
-                    placeable.place(0, y)
-                } else {
-                    // animate collapsed content width to will width
-                    val collapsedOffset = constraints.maxWidth - (constraints.maxWidth * collapsedWidth).roundToInt()
-                    val progress = bgProgressCurve(state.progress)
-                    val x = (collapsedOffset * (1f - progress)).roundToInt()
-                    placeable.placeRelative(x, y)
-                }
+                placeable.place(0, y)
             }
         }
-        .pointerInput(state) {
-            val velocityTracker = VelocityTracker()
-
-            detectVerticalDragGestures(
-                onVerticalDrag = { change, dragAmount ->
-                    velocityTracker.addPointerInputChange(change)
-                    state.dispatchRawDelta(dragAmount)
-                },
-                onDragCancel = {
-                    velocityTracker.resetTracking()
-                    state.snapTo(state.collapsedBound)
-                },
-                onDragEnd = {
-                    val velocity = -velocityTracker.calculateVelocity().y
-                    velocityTracker.resetTracking()
-                    state.performFling(velocity, onDismiss)
-                }
-            )
-        }
+        .bottomSheetDrag(state, onDismiss)
 
     Box(
         modifier = contentShape?.let {
@@ -433,6 +407,29 @@ fun rememberBottomSheetState(
             dismissable = dismissable,
         )
     }
+}
+
+fun Modifier.bottomSheetDrag(
+    state: BottomSheetState,
+    onDismiss: (() -> Unit)? = null,
+): Modifier = pointerInput(state) {
+    val velocityTracker = VelocityTracker()
+
+    detectVerticalDragGestures(
+        onVerticalDrag = { change, dragAmount ->
+            velocityTracker.addPointerInputChange(change)
+            state.dispatchRawDelta(dragAmount)
+        },
+        onDragCancel = {
+            velocityTracker.resetTracking()
+            state.snapTo(state.collapsedBound)
+        },
+        onDragEnd = {
+            val velocity = -velocityTracker.calculateVelocity().y
+            velocityTracker.resetTracking()
+            state.performFling(velocity, onDismiss)
+        }
+    )
 }
 
 val NavigationBarAnimationSpec = spring<Dp>(stiffness = Spring.StiffnessMedium)
