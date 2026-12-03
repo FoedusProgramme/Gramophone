@@ -444,7 +444,6 @@
     <string name="settings_always_skip_previous_summary">前のトラックボタンを押下後に、開始位置を探さずに前のトラックに直接切り替えます</string>
     <string name="delete_really_artist">「%s」のすべての楽曲を削除しますか？この操作は元に戻せません。</string>
     <string name="edit_favorites_failed">お気に入りの編集に失敗しました: %s</string>
-    <string name="contributors_banksio">Android Auto</string>
     <string name="favorite">お気に入り</string>
     <string name="unfavorite">お気に入りを解除</string>
     <string name="favorite_failed_title">曲のお気に入り状態を変更できませんでした</string>
@@ -453,7 +452,6 @@
     <string name="settings_whitelist">ホワイトリスト</string>
     <string name="save">保存</string>
     <string name="discard">破棄</string>
-    <string name="apply">適用</string>
     <string name="restore_edits">変更を復元しますか？</string>
     <string name="restore">復元</string>
     <string name="mount_storage">この機能を使用するには、SD カードを挿入してください</string>

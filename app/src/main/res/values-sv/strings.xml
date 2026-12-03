@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
     <string name="app_name">Gramophone</string>
-    <string name="home_menu_search">Sök</string>
     <string name="home_menu_settings">Inställningar</string>
     <string name="home_menu_shuffle">Blanda alla låtar</string>
     <string name="home_menu_refresh">Uppdatera</string>
@@ -58,7 +57,6 @@
     <string name="unknown_playlist">Okänd spellista</string>
     <string name="settings_category_appearance">Utseende</string>
     <string name="album_artist">Albumartist</string>
-    <string name="unknown_version">Okänd version</string>
     <string name="settings_version">Version</string>
     <string name="dialog_title">Titel</string>
     <string name="dialog_artist">Artist</string>
@@ -82,14 +80,12 @@
     <string name="layout">Visning</string>
     <string name="home_menu_equalizer">Equalizer</string>
     <string name="equalizer_not_found">Ingen equalizer hittades</string>
-    <string name="compact_list">Kompakt lista</string>
     <string name="check_for_updates">Se vår Telegramkanal för uppdateringar</string>
     <string name="settings_default_progress_bar">Standardreglage för uppspelning</string>
     <string name="settings_default_progress_bar_summary">Använd uppspelningsreglaget i Material-stil</string>
     <string name="opensource_info">Öppen källkod under GPL-3.0\nCopyright %s</string>
     <string name="playlist_favourite">Favoriter</string>
     <string name="settings_contributors_click">%s (tryck för att se fler)</string>
-    <string name="now_playing">Spelas nu</string>
     <string name="settings_content_based_color_summary">Använd färger från omslagsbilden</string>
     <string name="settings_content_based_color">Färger från omslagsbilden</string>
     <string name="settings_package_type">Pakettyp</string>
@@ -108,12 +104,8 @@
     <string name="settings_about_gramophone">Om Gramophone</string>
     <string name="settings_behavior_summary">Filter och inställningar vid start</string>
     <string name="settings_category_links">Länkar</string>
-    <string name="settings_library">Bibliotek</string>
-    <string name="settings_library_summary">Hantera musikbiblioteket</string>
     <string name="settings_player_options">Ljud</string>
     <string name="settings_player_options_summary">Ljudkvalitet och uppspelning</string>
-    <string name="settings_customization">Anpassning</string>
-    <string name="settings_customization_summary">Hantera anpassningsalternativ</string>
     <string name="settings_album_round_corner">Hörnradie för omslagsbilder</string>
     <string name="settings_title_bold">Titel i fetstil</string>
     <string name="settings_title_bold_summary">Visa titeln i fetstil i helskärmsspelaren</string>
@@ -143,7 +135,6 @@
     <string name="settings_crash_application">Få appen att krascha</string>
     <string name="settings_crash_application_summary">Crash-O-Matic 3000</string>
     <string name="album_cover">Albumomslag</string>
-    <string name="dialog_edit_metadata">Redigera</string>
     <string name="dialog_lyrics">Låttext</string>
     <string name="delete_failed">Det gick inte att radera låten: %s</string>
     <string name="delete_failed_playlist">Det gick inte att radera spellistan: %s</string>
@@ -167,28 +158,17 @@
     <string name="fgs_failed_channel">Problem med att återuppta uppspelningen</string>
     <string name="sort_by_release_date">Utgivningsdatum</string>
     <string name="timer_expiry">Insomningstimern pausar musiken kl. %s</string>
-    <string name="timer_expiry_eos">Insomningstimern pausar musiken när låten som spelas kl. %s tar slut</string>
     <string name="timer_expiry_end_of_this_song">Insomningstimern pausar musiken när den här låten tar slut</string>
     <string name="settings_preference_category_home">Startskärm</string>
     <string name="tab_order">Ändra flikarnas ordning</string>
     <string name="tab_order_summary">Den första fliken visas när appen öppnas. Flikarna efter avgränsaren döljs.</string>
-    <string name="seekbar">Skjutreglage</string>
-    <string name="divider">Avgränsare</string>
-    <string name="back">Tillbaka</string>
-    <string name="play_all">Spela alla</string>
     <string name="shuffle_all">Blanda alla låtar</string>
-    <string name="sort">Sortera</string>
-    <string name="scroll_to_albums">Rulla till album</string>
-    <string name="scroll_to_songs">Rulla till låtar</string>
     <string name="play">Spela upp</string>
     <string name="more">Fler alternativ</string>
-    <string name="remove">Ta bort</string>
     <string name="skip_next">Nästa låt</string>
     <string name="expand_less">Stäng</string>
     <string name="skip_previous">Föregående låt</string>
     <string name="position_slider">Uppspelningsposition</string>
-    <string name="settings_lyrics_ui">Använd den nya vyn för låttexter</string>
-    <string name="settings_lyrics_ui_summary">Experimentell vy med avancerade funktioner som kan visa låttexten ord för ord</string>
     <string name="settings_status_bar_lyrics_title">Låttext i statusfältet</string>
     <string name="settings_status_bar_lyrics_summary">Använd Meizus metod för att visa låttexten i statusfältet. Fungerar bara på vissa enheter.</string>
     <string name="settings_notification_lyrics_title">Låttext i aviseringen</string>
@@ -406,7 +386,6 @@
     <string name="settings_translation_auto_word">Animera översättningar automatiskt</string>
     <string name="settings_translation_auto_word_summary">Tona texten gradvis även på översatta rader som saknar egna tidsangivelser när låttexten visas ord för ord</string>
     <string name="cannot_find_file">Det går inte att hitta filen</string>
-    <string name="enter_msg_for_dev_here">Skriv ett meddelande till utvecklaren här</string>
     <string name="do_not_enter_email_enter_msg">Skriv ett meddelande i stället för en e-postadress</string>
     <string name="log_will_auto_send">Loggarna skickas automatiskt. Beskriv gärna vad som hände.</string>
     <string name="log_attachment">Loggarna bifogas automatiskt</string>
@@ -424,18 +403,6 @@
     <string name="edit_favorites_failed">Det gick inte att ändra favoriterna: %s</string>
     <string name="add_to_playlist">Lägg till i spellista</string>
     <string name="no_app_found">Ingen app kan utföra åtgärden</string>
-    <string name="contributors_nift4">Projektansvarig och huvudutvecklare</string>
-    <string name="contributors_123duo3">Designansvarig</string>
-    <string name="contributors_akanetan">Skapade Gramophone och har slutat som utvecklare</string>
-    <string name="contributors_developer">Utvecklare</string>
-    <string name="contributors_wstxda">Formgav en variant av appikonen</string>
-    <string name="contributors_pxeemo">Hjälpte till med och testade det nya stödet för låttexter</string>
-    <string name="contributors_lambada10">Bidrog med exempel på låttexter och med SongSync</string>
-    <string name="contributors_code_contributions">Bidrog med kod</string>
-    <string name="contributors_yuyuko1024">Vågformat uppspelningsreglage</string>
-    <string name="contributors_ghhccghk">Låttexter i statusfältet och andra förbättringar</string>
-    <string name="contributors_banksio">Android Auto</string>
-    <string name="contributors_saladnoober">Kvalitetssäkring</string>
     <string name="home_menu_quick_refresh">Snabbuppdatera</string>
     <string name="add_to_queue">Lägg till i kön</string>
     <string name="disabled">Av</string>
@@ -455,7 +422,6 @@
     <string name="sort_by_album_year">Albumets utgivningsår</string>
     <string name="sort_by_album_artist_year"><![CDATA[Albumartist, sedan år]]></string>
     <string name="forbidden_symbol_error">Namnet innehåller ett ogiltigt tecken</string>
-    <string name="translators">Översättare</string>
     <string name="settings_replaygain">ReplayGain</string>
     <string name="settings_replaygain_mode">Läge</string>
     <string name="settings_replaygain_preamp">Förförstärkning</string>
@@ -494,7 +460,6 @@
     <string name="save">Spara</string>
     <string name="discard">Förkasta</string>
     <string name="discard_changes_msg">Vill du förkasta ändringarna i spellistan ”%s”?</string>
-    <string name="apply">Verkställ</string>
     <string name="restore_edits">Återställ ändringarna?</string>
     <string name="restore_edits_msg">Det finns osparade ändringar i spellistan ”%s”. Vill du återställa ändringarna eller förkasta dem och börja om från den sparade spellistan?</string>
     <string name="restore">Återställ</string>
