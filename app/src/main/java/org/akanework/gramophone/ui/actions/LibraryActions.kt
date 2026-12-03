@@ -127,9 +127,9 @@ object LibraryActions {
         }
     }
 
-    fun playNext(env: AppActionEnv, item: MediaItem) = addToQueue(env, listOf(item), true)
+    fun playNext(env: AppActionEnv, item: MediaItem) = addToQueue(env, listOf(item), true, true)
 
-    fun playNext(env: AppActionEnv, items: List<MediaItem>) = addToQueue(env, items, true)
+    fun playNext(env: AppActionEnv, items: List<MediaItem>) = addToQueue(env, items, true, true)
 
     fun openAlbum(env: AppActionEnv, id: Long?) = env.navigate(AlbumKey(id))
     fun openGenre(env: AppActionEnv, id: Long?) = env.navigate(GenreKey(id))

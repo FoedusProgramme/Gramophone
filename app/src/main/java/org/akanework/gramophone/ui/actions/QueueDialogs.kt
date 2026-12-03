@@ -40,13 +40,14 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /** The playlist create, rename and add-to-playlist dialogs. */
 object QueueDialogs {
-    fun addToQueue(env: AppActionEnv, item: MediaItem) = addToQueue(env, listOf(item), false)
+    fun addToQueue(env: AppActionEnv, item: MediaItem) = addToQueue(env, listOf(item), false, false)
 
     /**
      * Asks which queue [items] goes to, or a name for a new one. Shows a progress dialog if the
      * playlists take more than 300 ms to load.
      */
-    fun addToQueue(env: AppActionEnv, items: List<MediaItem>, playNext: Boolean = false) {
+    // TODO: threading is messed up?
+    fun addToQueue(env: AppActionEnv, items: List<MediaItem>, playNext: Boolean = false, bypassDialog: Boolean = false) {
         val songs = items.mapNotNull { Entry.ofMediaItem(it) }
         if (songs.isEmpty()) {
             Toast.makeText(
@@ -56,18 +57,18 @@ object QueueDialogs {
             ).show()
             return
         }
-        if (!env.context.defaultPrefs.getBooleanStrict("mq_enable", false)) {
-            if (playNext) {
-                val mediaController = env.player ?: return
-                mediaController.addMediaItems(mediaController.currentMediaItemIndex + 1, items)
-            } else {
-                env.player?.addMediaItems(items)
-            }
-            return
-        }
         // On the screen's scope: the chooser goes to this activity's dialogs, so it is dropped
         // with the screen rather than shown on a dead one.
-        env.scope.launch(Dispatchers.Default) {
+        env.scope.launch(Dispatchers.Main) {
+            if (bypassDialog || !env.context.defaultPrefs.getBooleanStrict("mq_enable", false)) {
+                if (playNext) {
+                    val mediaController = env.player ?: return@launch
+                    mediaController.addMediaItems(mediaController.currentMediaItemIndex + 1, items)
+                } else {
+                    env.player?.addMediaItems(items)
+                }
+                return@launch
+            }
             val job = async(start = CoroutineStart.UNDISPATCHED) {
                 (env.player!!.getInactiveQueues() + env.player!!.getQueueForUi()?.second)
                     .filterNotNull()
