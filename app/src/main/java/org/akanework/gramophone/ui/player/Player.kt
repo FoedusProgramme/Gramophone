@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,7 @@ import org.akanework.gramophone.ui.components.player.FullPlayerActions
 import org.akanework.gramophone.ui.components.player.MiniBarColors
 import org.akanework.gramophone.ui.components.player.PlayerControls
 import org.akanework.gramophone.ui.components.player.PlayerDialog
+import org.akanework.gramophone.ui.components.player.PlayerDialogCallbacks
 import org.akanework.gramophone.ui.components.player.PlayerDialogs
 import org.akanework.gramophone.ui.components.player.PlayerSheetController
 import org.akanework.gramophone.ui.components.player.PlayerSheetPlayerState
@@ -79,6 +81,7 @@ import org.akanework.gramophone.ui.components.player.rememberAnimatedColorScheme
 import org.akanework.gramophone.ui.components.player.rememberArtworkColorScheme
 import org.akanework.gramophone.ui.nav.NAV_TRANSITION_MS
 import org.akanework.gramophone.ui.nav.NavAxisEasing
+import org.akanework.gramophone.ui.player.components.AudioSignalChainDialog
 import org.akanework.gramophone.ui.player.components.PlayerArtwork
 import org.akanework.gramophone.ui.theme.harmonizeBy
 
@@ -102,9 +105,11 @@ fun BottomSheetPlayer(
     val coverScheme = rememberAnimatedColorScheme(
         targetScheme, live = targetScheme === MaterialTheme.colorScheme,
     )
-    var activeDialog by remember { mutableStateOf<PlayerDialog?>(null) }
-    PlayerDialogs(
-        activeDialog, coverScheme.target, dialogCallbacks, onDismiss = { activeDialog = null },
+    val dialogState = remember { PlayerDialogState() }
+    PlayerDialogHost(
+        dialogState = dialogState,
+        coverScheme = coverScheme,
+        dialogCallbacks = dialogCallbacks,
     )
     // How far the bar leans towards the app's hue: fully, except on a page themed from a cover,
     // which shows the cover's own colours. Animated with the page transition. Only read in the
@@ -164,7 +169,7 @@ fun BottomSheetPlayer(
                     actions = actions,
                     lyrics = sheetController.lyrics,
                     scheme = coverScheme,
-                    onOpenDialog = { activeDialog = it },
+                    onOpenDialog = dialogState::open,
                 )
             } else {
                 PortraitPlayer(
@@ -175,13 +180,53 @@ fun BottomSheetPlayer(
                     actions = actions,
                     lyrics = sheetController.lyrics,
                     scheme = coverScheme,
-                    onOpenDialog = { activeDialog = it },
+                    onOpenDialog = dialogState::open,
                 )
             }
         },
     )
 }
 
+@Stable
+private class PlayerDialogState {
+    var active by mutableStateOf<PlayerDialog?>(null)
+        private set
+
+    fun open(dialog: PlayerDialog) {
+        active = dialog
+    }
+
+    fun dismiss() {
+        active = null
+    }
+}
+
+/**
+ * Renders the active player dialog inside its own composition scope so opening, dismissing, or
+ * receiving audio format updates does not invalidate [BottomSheetPlayer] behind the dialog.
+ */
+@Composable
+private fun PlayerDialogHost(
+    dialogState: PlayerDialogState,
+    coverScheme: AnimatedColorScheme,
+    dialogCallbacks: PlayerDialogCallbacks,
+) {
+    val activeDialog = dialogState.active ?: return
+    if (activeDialog == PlayerDialog.SignalChain) {
+        AudioSignalChainDialog(
+            formatsProvider = dialogCallbacks.audioFormat,
+            scheme = coverScheme.target,
+            onDismiss = dialogState::dismiss,
+        )
+    } else {
+        PlayerDialogs(
+            dialog = activeDialog,
+            scheme = coverScheme.target,
+            callbacks = dialogCallbacks,
+            onDismiss = dialogState::dismiss,
+        )
+    }
+}
 
 @Composable
 fun BoxWithConstraintsScope.PortraitPlayer(
