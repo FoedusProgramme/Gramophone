@@ -1263,4 +1263,105 @@ supporting local search. This string is displayed in the search bar when using G
         <item quantity="one">%1$d Song, %2$d Total</item>
         <item quantity="other">%1$d Songs, %2$d Total</item>
     </plurals>
+    <!-- Stage title in the audio signal chain dialog for a downstream format entry. Example: "Downstream format [0]". -->
+    <string name="signal_chain_stage_downstream_format">Downstream format [%1$d]</string>
+    <!-- Stage title in the audio signal chain dialog for the audio sink input format. -->
+    <string name="signal_chain_stage_audio_sink_input_format">Audio sink input format</string>
+    <!-- Stage title in the audio signal chain dialog for the audio track format. -->
+    <string name="signal_chain_stage_audio_track_format">Audio track format</string>
+    <!-- Stage title in the audio signal chain dialog for the Audio HAL format. -->
+    <string name="signal_chain_stage_audio_hal_format">Audio HAL format</string>
+    <!-- Stage title in the audio signal chain dialog for the playback device. -->
+    <string name="signal_chain_stage_playback_device">Playback device</string>
+    <!-- Format label for decoded raw PCM audio in the audio signal chain dialog. -->
+    <string name="signal_chain_raw_pcm">Raw PCM</string>
+    <!-- Short codec label for WAV audio in the audio signal chain dialog. -->
+    <string name="signal_chain_codec_wav">WAV</string>
+    <!-- Short codec label for MIDI audio in the audio signal chain dialog. -->
+    <string name="signal_chain_codec_midi">MIDI</string>
+    <!-- Sample rate formatted in kilohertz. Example: "44.1 kHz" or "96 kHz". -->
+    <string name="signal_chain_khz">%1$s kHz</string>
+    <!-- Spoken sample rate in kilohertz for screen readers. Example: "96 kilohertz". -->
+    <string name="signal_chain_khz_spoken">%1$s kilohertz</string>
+    <!-- Audio bit depth in bits. Example: "24-bit". -->
+    <string name="signal_chain_bit_depth">%1$d-bit</string>
+    <!-- Compact channel count for summary lines. Example: "2 ch". -->
+    <string name="signal_chain_channels_short">%1$d ch</string>
+    <!-- Spoken channel count for screen readers. Example: "2 channels". -->
+    <plurals name="signal_chain_channels_spoken">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
+    <!-- Bitrate formatted in kilobits per second. Example: "320 kbps". -->
+    <string name="signal_chain_kbps">%1$s kbps</string>
+    <!-- Detail row label for container MIME type in the Downstream format stage. -->
+    <string name="signal_chain_label_container">Container</string>
+    <!-- Value shown when a track's bitrate is not reported by the extractor or container. -->
+    <string name="signal_chain_not_reported">Not reported</string>
+    <!-- Detail row label for hardware offload state in the Audio track format stage. -->
+    <string name="signal_chain_label_offload">Offload</string>
+    <!-- Detail row label for merged AudioTrack flags when granted and server flags are identical. -->
+    <string name="signal_chain_label_flags">Flags</string>
+    <!-- Detail row label for granted AudioTrack output flags when they differ from server flags. -->
+    <string name="signal_chain_label_granted_flags">Granted flags</string>
+    <!-- Detail row label for AudioFlinger server track flags when they differ from granted flags. -->
+    <string name="signal_chain_label_server_flags">Server flags</string>
+    <!-- Detail row label for the audio playback backend implementation (e.g. AudioTrack, NativeTrack). -->
+    <string name="signal_chain_label_backend">Backend</string>
+    <!-- Detail row label for the Android audio policy port / track ID. -->
+    <string name="signal_chain_label_policy_port_id">Policy port ID</string>
+    <!-- Detail row label for the Android audio session ID. -->
+    <string name="signal_chain_label_session">Session</string>
+    <!-- Detail row label for the Audio HAL mix port name and ID. -->
+    <string name="signal_chain_label_mix_port">Mix port</string>
+    <!-- Audio HAL mix port formatted with its numeric ID. Example: "deep_buffer (ID 5)". -->
+    <string name="signal_chain_mix_port_with_id">%1$s (ID %2$d)</string>
+    <!-- Audio HAL mix port formatted when only its numeric ID is known. Example: "ID 5". -->
+    <string name="signal_chain_mix_port_id_only">ID %1$d</string>
+    <!-- Detail row label for Audio HAL mix port flags. -->
+    <string name="signal_chain_label_port_flags">Port flags</string>
+    <!-- Detail row label for the Audio HAL hardware module ID. -->
+    <string name="signal_chain_label_hw_module_id">HW module ID</string>
+    <!-- Detail row label for the AudioFlinger I/O handle. -->
+    <string name="signal_chain_label_io_handle">I/O handle</string>
+    <!-- Detail row label for the raw Audio HAL channel mask value. -->
+    <string name="signal_chain_label_channel_mask">Channel mask</string>
+    <!-- Detail row label for the routed AudioDeviceInfo ID. -->
+    <string name="signal_chain_label_device_id">Device ID</string>
+    <!-- Detail row label for Bluetooth A2DP hardware offload state. -->
+    <string name="signal_chain_label_a2dp_offload">A2DP offload</string>
+    <!-- Detail row label for Bluetooth LE Audio hardware offload state. -->
+    <string name="signal_chain_label_le_audio_offload">LE Audio offload</string>
+    <!-- Detail row label for active Bluetooth A2DP codec name. -->
+    <string name="signal_chain_label_bt_codec">Bluetooth codec</string>
+    <!-- Detail row label for active Bluetooth A2DP codec quality setting. -->
+    <string name="signal_chain_label_bt_codec_quality">Codec quality</string>
+    <!-- Detail row label for active Bluetooth A2DP sample rate. -->
+    <string name="signal_chain_label_bt_sample_rate">Bluetooth sample rate</string>
+    <!-- Detail row label for active Bluetooth A2DP bit depth. -->
+    <string name="signal_chain_label_bt_bit_depth">Bluetooth bit depth</string>
+    <!-- Detail row label for active Bluetooth A2DP channel configuration. -->
+    <string name="signal_chain_label_bt_channels">Bluetooth channels</string>
+    <!-- Boolean true value used in audio signal chain details (e.g. Offload: true). -->
+    <string name="signal_chain_true">true</string>
+    <!-- Boolean false value used in audio signal chain details (e.g. Offload: false). -->
+    <string name="signal_chain_false">false</string>
+    <!-- Footnote shown under Playback device details when Bluetooth A2DP codec metadata is unavailable. -->
+    <string name="signal_chain_bluetooth_data_unavailable">Some Bluetooth codec details are unavailable.</string>
+    <!-- Fallback device type label showing the raw AudioDeviceInfo.type integer for unmapped types. -->
+    <string name="signal_chain_device_type_unmapped">Unknown (type %1$d)</string>
+    <!-- Action button in the audio signal chain dialog to copy all stage details to the clipboard. -->
+    <string name="signal_chain_copy_details">Copy details</string>
+    <!-- Action button in the audio signal chain dialog to dismiss the dialog. -->
+    <string name="signal_chain_done">Done</string>
+    <!-- Toast confirmation on Android 12 and below after copying the audio signal chain to clipboard. -->
+    <string name="signal_chain_copied">Copied audio signal chain to clipboard</string>
+    <!-- Accessibility state description for an expanded pipeline stage. -->
+    <string name="signal_chain_expanded">Expanded</string>
+    <!-- Accessibility state description for a collapsed pipeline stage. -->
+    <string name="signal_chain_collapsed">Collapsed</string>
+    <!-- Accessibility click action label to expand a collapsed pipeline stage. -->
+    <string name="signal_chain_expand_details">Expand details</string>
+    <!-- Accessibility click action label to collapse an expanded pipeline stage. -->
+    <string name="signal_chain_collapse_details">Collapse details</string>
 </resources>
