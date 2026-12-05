@@ -171,6 +171,9 @@ class PlayerSheetController internal constructor(
         )
     }
 
+    var active by mutableStateOf(false)
+        private set
+
     /** Whether the top page wants the mini player. It shows while there's something to play. */
     var visible = false
         set(value) {
@@ -330,7 +333,8 @@ class PlayerSheetController internal constructor(
     /** Shows the sheet on a page that wants it while there's something to play, or hides it. */
     private fun refreshVisibility() {
         val player = instance
-        val show = visible && (player?.mediaItemCount ?: 0) > 0
+        active = (player?.mediaItemCount ?: 0) > 0
+        val show = visible && active
         val expand = show && pendingExpanded
         // Settled once the player is connected on a page that wants the sheet. With nothing to
         // play yet, the service may still be restoring the queue after process death: given a

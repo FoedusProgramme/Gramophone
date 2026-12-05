@@ -361,9 +361,14 @@ fun AppRoot(
                 expandedBound = maxHeight,
                 initialAnchor = BottomSheetState.DISMISSED_ANCHOR
             )
-            // TODO: this insanity brings up the queue sheet because i forgot how to workaround the initialAnchor = DISMISSED_ANCHOR breakage quirk
-            if (playerSheet.visible && (playerSheet.mediaController.get()?.mediaItemCount ?: 0) > 0 ) {
-                playerSheetState.collapseSoft()
+
+            // sheet is visible if items in player, except some full screen menus
+            LaunchedEffect(playerSheet.active,playerSheet.visible ) {
+                if (playerSheet.active && playerSheet.visible && playerSheetState.isDismissed) {
+                    playerSheetState.collapseSoft()
+                } else if (!playerSheet.visible && !playerSheetState.isDismissed) {
+                    playerSheetState.forceDismiss()
+                }
             }
             BottomSheetPlayer(
                 playerSheetState = playerSheetState,
