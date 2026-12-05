@@ -214,7 +214,7 @@ fun BoxWithConstraintsScope.PortraitPlayer(
             },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TopButtonRow(playerState, actions, scheme, onOpenDialog)
+        TopButtonRow(playerState, actions, scheme, onOpenDialog, onMinimize = sheetState::collapseSoft)
         Spacer(Modifier.height(ART_TOP_GAP))
 
         if (maxH > 600.dp) {
@@ -396,6 +396,7 @@ fun BoxWithConstraintsScope.LandscapePlayer(
             playerState, actions, scheme, onOpenDialog,
             modifier = Modifier
                 .padding(top = 16.dp),
+            onMinimize = sheetState::collapseSoft
         )
     }
 

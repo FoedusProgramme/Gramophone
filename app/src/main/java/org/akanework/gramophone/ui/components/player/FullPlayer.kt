@@ -346,10 +346,11 @@ fun TopButtonColumn(
     scheme: AnimatedColorScheme,
     onOpenDialog: (PlayerDialog) -> Unit,
     modifier: Modifier = Modifier,
+    onMinimize: () -> Unit = actions.minimize, // TODO: when nuke player make this make more sense
 ) {
     // Bare icons in landscape, beside the controls rather than over the cover
     Column(modifier) {
-        MinimizeButton(scheme, actions.minimize, filled = false)
+        MinimizeButton(scheme, onMinimize, filled = false)
         OverflowButton(player, scheme, onOpenDialog, filled = false)
     }
 }
@@ -361,6 +362,7 @@ fun TopButtonRow(
     scheme: AnimatedColorScheme,
     onOpenDialog: (PlayerDialog) -> Unit,
     modifier: Modifier = Modifier,
+    onMinimize: () -> Unit = actions.minimize, // TODO: when nuke player make this make more sense
 ) {
     Row(
         modifier
@@ -369,7 +371,7 @@ fun TopButtonRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(Modifier.width(24.dp))
-        MinimizeButton(scheme, actions.minimize)
+        MinimizeButton(scheme, onMinimize)
         Spacer(Modifier.weight(1f))
         OverflowButton(player, scheme, onOpenDialog)
         Spacer(Modifier.width(24.dp))

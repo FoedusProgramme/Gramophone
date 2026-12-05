@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -114,6 +115,7 @@ fun MiniPlayer(
     ) {
         LinearProgressIndicator(
             progress = { playerState.positionFraction.coerceIn(0f, 1f) },
+            color = lerp(barColours.fill, expanded, sheetState.progress.coerceIn(0f, 1f)),
             drawStopIndicator = { },
             modifier = Modifier
                 .fillMaxWidth()
