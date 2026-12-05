@@ -65,7 +65,6 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           echo "appIdOverride=org.akanework.gramophone.v2_beta" >> ~/.gradle/gradle.properties
-          echo "versionNameSuffixOverride=-compose_rw_beta" >> ~/.gradle/gradle.properties
 
       - name: Build with Gradle
         if: github.event_name != 'pull_request'

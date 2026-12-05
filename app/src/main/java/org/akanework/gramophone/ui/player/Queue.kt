@@ -126,7 +126,7 @@ fun BottomSheetQueue(
         contentShape = if (!showQueueHeader) {
             RoundedCornerShape(lerp(MINI_CORNER, 0.dp, queueSheetState.progress))
         } else null,
-        modifier = Modifier.offset(y = if (nestedSheetHax) 12.dp + with(density) {
+        modifier = Modifier.offset(y = if (nestedSheetHax) 32.dp + with(density) {
             queueInsets.getTop(density).toDp()
         } else 0.dp)
     ) {
@@ -137,15 +137,17 @@ fun BottomSheetQueue(
             onDispose { mqState.onHide() }
         }
 
+        val queueBodyInsets =
+            if (dualPane) {
+                queueInsets.only(INSETS_N)
+            } else if (fullHeight) {
+                queueInsets.only(WindowInsetsSides.Start)
+            } else {
+                queueInsets.only(WindowInsetsSides.Start + WindowInsetsSides.Top)
+            }
         Column(
             Modifier
-                .padding(
-                    (if (dualPane) {
-                        queueInsets.only(INSETS_N)
-                    } else {
-                        queueInsets.only(WindowInsetsSides.Start + WindowInsetsSides.Top)
-                    }).asPaddingValues()
-                )
+                .padding(queueBodyInsets.asPaddingValues())
                 .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
         ) {
             // queue drag handle
