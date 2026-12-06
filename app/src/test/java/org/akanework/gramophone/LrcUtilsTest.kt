@@ -291,6 +291,15 @@ class LrcUtilsTest {
     }
 
     @Test
+    fun testOffsetWithLeadingWhitespace() {
+        val lrc = parseSynced("[offset: 500]\n[00:01.000]hello")
+        assertNotNull(lrc)
+        assertEquals(1, lrc!!.size)
+        assertEquals(500uL, lrc[0].start)
+        assertEquals("hello", lrc[0].text)
+    }
+
+    @Test
     fun testBogusOffsetMultiLineParser() {
         val lrc = parseSynced(
             "[offset:+200][00:00.004]hello\ngood morning\n[00:00.005]how are you?",
