@@ -38,24 +38,25 @@ android {
     namespace = "org.akanework.gramophone"
     compileSdk = 37
 
-    signingConfigs {
+        signingConfigs {
         create("release") {
-            if (resolveProperties("AKANE_RELEASE_KEY_ALIAS") != null) {
-                storeFile = file(resolveProperties("AKANE_RELEASE_STORE_FILE")!!)
-                storePassword = resolveProperties("AKANE_RELEASE_STORE_PASSWORD")
-                keyAlias = resolveProperties("AKANE_RELEASE_KEY_ALIAS")
-                keyPassword = resolveProperties("AKANE_RELEASE_KEY_PASSWORD")
+            if (resolveProperties("NOVA_RELEASE_KEY_ALIAS") != null) {
+                storeFile = file(resolveProperties("NOVA_RELEASE_STORE_FILE")!!)
+                storePassword = resolveProperties("NOVA_RELEASE_STORE_PASSWORD")
+                keyAlias = resolveProperties("NOVA_RELEASE_KEY_ALIAS")
+                keyPassword = resolveProperties("NOVA_RELEASE_KEY_PASSWORD")
             }
         }
         create("release2") {
-            if (resolveProperties("AKANE2_RELEASE_KEY_ALIAS")!= null) {
-                storeFile = file(resolveProperties("AKANE2_RELEASE_STORE_FILE")!!)
-                storePassword = resolveProperties("AKANE2_RELEASE_STORE_PASSWORD")
-                keyAlias = resolveProperties("AKANE2_RELEASE_KEY_ALIAS")
-                keyPassword = resolveProperties("AKANE2_RELEASE_KEY_PASSWORD")
+            if (resolveProperties("NOVA2_RELEASE_KEY_ALIAS") != null) {
+                storeFile = file(resolveProperties("NOVA2_RELEASE_STORE_FILE")!!)
+                storePassword = resolveProperties("NOVA2_RELEASE_STORE_PASSWORD")
+                keyAlias = resolveProperties("NOVA2_RELEASE_KEY_ALIAS")
+                keyPassword = resolveProperties("NOVA2_RELEASE_KEY_PASSWORD")
             }
         }
     }
+
 
     androidResources {
         generateLocaleConfig = true
