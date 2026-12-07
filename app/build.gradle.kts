@@ -224,7 +224,8 @@ android {
             it.vcsInfo {
                 include = false
             }
-            if (project.hasProperty("AKANE_RELEASE_KEY_ALIAS") || project.hasProperty("signing2")) {
+            if (project.hasProperty("NOVA_RELEASE_KEY_ALIAS") || project.hasProperty("signing2")) {
+
                 it.signingConfig = signingConfigs[if (project.hasProperty("signing2"))
                     "release2" else "release"]
             }
