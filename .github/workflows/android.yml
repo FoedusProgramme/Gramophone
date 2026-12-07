@@ -1,15 +1,11 @@
 name: Android CI
 
 on:
-  push:
-    branches: [ "beta" ]
-  pull_request:
-    branches: [ "beta" ]
   workflow_dispatch:
 
 jobs:
   build:
-    name: Build Debug APK
+    name: Build Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -20,22 +16,39 @@ jobs:
           submodules: recursive
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: "21"
           distribution: "temurin"
           cache: gradle
 
-      - name: Set CI release type
-        run: echo "releaseType=CI" > package.properties
+      - name: Decode and verify Release Keystore
+        run: |
+          echo "${{ secrets.NOVA_RELEASE_KEYSTORE_BASE64 }}" | tr -d ' \n\r' | base64 -d > "${{ runner.temp }}/release.jks"
+          keytool -list -keystore "${{ runner.temp }}/release.jks" -storepass "${{ secrets.NOVA_RELEASE_STORE_PASSWORD }}" -alias "${{ secrets.NOVA_RELEASE_KEY_ALIAS }}"
+          keytool -certreq -keystore "${{ runner.temp }}/release.jks" -storepass "${{ secrets.NOVA_RELEASE_STORE_PASSWORD }}" -alias "${{ secrets.NOVA_RELEASE_KEY_ALIAS }}" -keypass "${{ secrets.NOVA_RELEASE_KEY_PASSWORD }}" > /dev/null
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Configure package.properties
+        run: |
+          cat << 'EOF' > package.properties
+          releaseType=CI
+          NOVA_RELEASE_STORE_FILE=${{ runner.temp }}/release.jks
+          NOVA_RELEASE_STORE_PASSWORD=${{ secrets.NOVA_RELEASE_STORE_PASSWORD }}
+          NOVA_RELEASE_KEY_ALIAS=${{ secrets.NOVA_RELEASE_KEY_ALIAS }}
+          NOVA_RELEASE_KEY_PASSWORD=${{ secrets.NOVA_RELEASE_KEY_PASSWORD }}
+          EOF
 
-      - name: Find debug APK
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease
+
+      - name: Clean up Keystore and properties
+        if: always()
+        run: rm -f "${{ runner.temp }}/release.jks" package.properties
+
+      - name: Find release APK
         id: apk
         run: |
-          APK_FILE=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           test -n "$APK_FILE"
           echo "path=$APK_FILE" >> "$GITHUB_OUTPUT"
           echo "name=$(basename "$APK_FILE" .apk)" >> "$GITHUB_OUTPUT"
