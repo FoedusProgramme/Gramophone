@@ -69,9 +69,14 @@ class HomeFragment : BaseFragment(null) {
         root.findViewById<View>(R.id.home_recent_see_all).setOnClickListener {
             pager.openLibraryTab(R.id.playlists)
         }
+        return root
+    }
 
-        val recentContainer = root.findViewById<LinearLayout>(R.id.home_recent_list)
-        val emptyState = root.findViewById<TextView>(R.id.home_recent_empty)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val recentContainer = view.findViewById<LinearLayout>(R.id.home_recent_list)
+        val emptyState = view.findViewById<TextView>(R.id.home_recent_empty)
 
         viewLifecycleOwner.lifecycleScope.launch {
             mainActivity.reader.playlistListFlow.collectLatest { playlists ->
@@ -115,8 +120,6 @@ class HomeFragment : BaseFragment(null) {
                 }
             }
         }
-
-        return root
     }
 
     private fun playRecentlyAdded(songs: List<MediaItem>, selectedSong: MediaItem) {
