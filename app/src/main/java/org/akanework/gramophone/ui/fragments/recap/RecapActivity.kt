@@ -18,10 +18,19 @@
 package org.akanework.gramophone.ui.fragments.recap
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +42,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -40,6 +50,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -62,9 +73,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -89,14 +105,16 @@ import org.akanework.gramophone.logic.recap.RecapSongStat
 import org.akanework.gramophone.logic.recap.RecapSummary
 import org.akanework.gramophone.logic.recap.formatHours
 import org.akanework.gramophone.logic.recap.heroTitleRes
+import org.akanework.gramophone.logic.recap.labelRes
 import org.akanework.gramophone.ui.BaseComposeActivity
 import org.akanework.gramophone.ui.GramophoneTheme
+import kotlin.math.abs
 
 /**
  * The listening recap.
  *
  * A full screen, swipeable recap with one page for the listening time, the top songs, the top
- * artists and the top genres, and a share action that turns it into an image.
+ * artists and the top genres. Sharing always shares the page that is currently shown.
  */
 class RecapActivity : BaseComposeActivity() {
 
@@ -120,8 +138,6 @@ class RecapActivity : BaseComposeActivity() {
     }
 }
 
-private const val PAGE_COUNT = 4
-
 @Composable
 private fun RecapScreen(initialPeriod: RecapPeriod, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -129,7 +145,7 @@ private fun RecapScreen(initialPeriod: RecapPeriod, onBack: () -> Unit) {
     var period by remember { mutableStateOf(initialPeriod) }
     var summary by remember { mutableStateOf<RecapSummary?>(null) }
     var loading by remember { mutableStateOf(true) }
-    val pagerState = rememberPagerState(pageCount = { PAGE_COUNT })
+    val pagerState = rememberPagerState(pageCount = { RecapShareImage.PAGE_COUNT })
 
     LaunchedEffect(period) {
         loading = true
@@ -152,13 +168,14 @@ private fun RecapScreen(initialPeriod: RecapPeriod, onBack: () -> Unit) {
 
     val current = summary
     val hasContent = !loading && current != null && current.totalMs > 0L
-    val colors = pageGradient(period, pagerState.currentPage)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.linearGradient(listOf(colors.first, colors.second)))
-    ) {
+    Box(Modifier.fillMaxSize()) {
+        RecapBackground(
+            period = period,
+            pagerState = pagerState,
+            backdrop = current?.topSongs?.firstOrNull()?.artworkUri
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -183,8 +200,10 @@ private fun RecapScreen(initialPeriod: RecapPeriod, onBack: () -> Unit) {
                     onClick = {
                         val toShare = summary ?: return@IconButton
                         if (toShare.totalMs == 0L) return@IconButton
+                        // Share only the page that is on screen.
+                        val page = pagerState.currentPage
                         scope.launch {
-                            RecapShareImage.create(context, period, toShare)
+                            RecapShareImage.create(context, period, toShare, page)
                                 .onSuccess { uri ->
                                     val intent = Intent(Intent.ACTION_SEND).apply {
                                         type = "image/png"
@@ -256,11 +275,14 @@ private fun RecapScreen(initialPeriod: RecapPeriod, onBack: () -> Unit) {
                     current == null || current.totalMs == 0L ->
                         CenteredText(stringResource(R.string.recap_empty))
 
-                    else -> HorizontalPager(state = pagerState) { page ->
+                    else -> HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize()
+                    ) { page ->
                         when (page) {
-                            0 -> HeroPage(period, current)
-                            1 -> SongsPage(current)
-                            2 -> ArtistsPage(current)
+                            RecapShareImage.PAGE_HERO -> HeroPage(period, current)
+                            RecapShareImage.PAGE_SONGS -> SongsPage(current)
+                            RecapShareImage.PAGE_ARTISTS -> ArtistsPage(current)
                             else -> GenresPage(current)
                         }
                     }
@@ -272,6 +294,111 @@ private fun RecapScreen(initialPeriod: RecapPeriod, onBack: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
         }
+    }
+}
+
+/**
+ * The background of the recap: a diagonal gradient that blends into the next page while
+ * swiping, the blurred cover of the most played song, two slowly drifting glows and a
+ * vignette so that the white text always stays readable.
+ */
+@Composable
+private fun RecapBackground(period: RecapPeriod, pagerState: PagerState, backdrop: Uri?) {
+    val page = pagerState.currentPage
+    val offset = pagerState.currentPageOffsetFraction
+    val base = RecapShareImage.pageColors(period, page)
+    val neighbor = if (offset > 0f) page + 1 else page - 1
+    val target = if (neighbor in 0 until RecapShareImage.PAGE_COUNT) {
+        RecapShareImage.pageColors(period, neighbor)
+    } else {
+        base
+    }
+    val fraction = abs(offset).coerceIn(0f, 1f)
+    val top = lerp(Color(base[0]), Color(target[0]), fraction)
+    val bottom = lerp(Color(base[1]), Color(target[1]), fraction)
+
+    val transition = rememberInfiniteTransition(label = "recapBackground")
+    val drift by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 14000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "drift"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clipToBounds()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(top, lerp(top, bottom, 0.55f), bottom),
+                        start = Offset.Zero,
+                        end = Offset.Infinite
+                    )
+                )
+        )
+
+        if (backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            AsyncImage(
+                model = backdrop,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur(96.dp)
+                    .alpha(0.30f)
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.10f),
+                            0.45f to Color.Transparent,
+                            1f to bottom.copy(alpha = 0.80f)
+                        )
+                    )
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .size(640.dp)
+                .offset(x = 110.dp + 40.dp * drift, y = (-300).dp + 30.dp * drift)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = 0.26f), Color.Transparent)
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .size(760.dp)
+                .offset(x = (-320).dp, y = 470.dp - 40.dp * drift)
+                .background(
+                    Brush.radialGradient(
+                        listOf(top.copy(alpha = 0.55f), Color.Transparent)
+                    )
+                )
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.6f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.35f)
+                    )
+                )
+        )
     }
 }
 
@@ -301,11 +428,11 @@ private fun HeroPage(period: RecapPeriod, summary: RecapSummary) {
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(26.dp))
         Text(
             formatHours(LocalContext.current, summary.totalHours),
-            fontSize = 88.sp,
-            lineHeight = 96.sp,
+            fontSize = 84.sp,
+            lineHeight = 92.sp,
             fontWeight = FontWeight.Black,
             color = Color.White
         )
@@ -315,6 +442,18 @@ private fun HeroPage(period: RecapPeriod, summary: RecapSummary) {
             style = MaterialTheme.typography.titleMedium,
             color = Color.White.copy(alpha = 0.82f)
         )
+        val topArtist = summary.topArtists.firstOrNull()
+        if (topArtist != null) {
+            Spacer(Modifier.height(18.dp))
+            Text(
+                stringResource(
+                    R.string.recap_notification_top_artist,
+                    topArtist.name.ifBlank { stringResource(R.string.recap_unknown_artist) }
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f)
+            )
+        }
     }
 }
 
@@ -323,7 +462,7 @@ private fun SongsPage(summary: RecapSummary) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             PageTitle(stringResource(R.string.recap_top_songs))
@@ -339,29 +478,26 @@ private fun SongRow(rank: Int, song: RecapSongStat) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             "$rank",
-            modifier = Modifier.width(34.dp),
+            modifier = Modifier.width(30.dp),
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White.copy(alpha = 0.6f)
         )
-        if (song.artworkUri != null) {
-            AsyncImage(
-                model = song.artworkUri,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(60.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.15f))
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(60.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (song.artworkUri != null) {
+                AsyncImage(
+                    model = song.artworkUri,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
                 Icon(
                     painter = painterResource(R.drawable.ic_default_cover),
                     contentDescription = null,
@@ -428,7 +564,7 @@ private fun ArtistRow(rank: Int, artist: RecapArtistStat) {
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontSize = 26.sp,
+            fontSize = 25.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
@@ -463,7 +599,8 @@ private fun GenreCard(genre: RecapGenreStat) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(Color.White.copy(alpha = 0.13f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -486,23 +623,20 @@ private fun GenreCard(genre: RecapGenreStat) {
         if (topSong != null) {
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (topSong.artworkUri != null) {
-                    AsyncImage(
-                        model = topSong.artworkUri,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White.copy(alpha = 0.15f))
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White.copy(alpha = 0.15f))
-                    )
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha = 0.15f))
+                ) {
+                    if (topSong.artworkUri != null) {
+                        AsyncImage(
+                            model = topSong.artworkUri,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
@@ -545,7 +679,7 @@ private fun PageIndicator(current: Int) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        for (index in 0 until PAGE_COUNT) {
+        for (index in 0 until RecapShareImage.PAGE_COUNT) {
             val active = index == current
             Box(
                 modifier = Modifier
@@ -556,21 +690,4 @@ private fun PageIndicator(current: Int) {
             )
         }
     }
-}
-
-private fun pageGradient(period: RecapPeriod, page: Int): Pair<Color, Color> {
-    val raw = when (page) {
-        0 -> RecapShareImage.gradientColors(period)
-        1 -> intArrayOf(0xFF00A86B.toInt(), 0xFF00695C.toInt())
-        2 -> intArrayOf(0xFFE8512E.toInt(), 0xFFB0004E.toInt())
-        else -> intArrayOf(0xFF9B1BEA.toInt(), 0xFF4A148C.toInt())
-    }
-    return Color(raw[0]) to Color(raw[1])
-}
-
-private fun RecapPeriod.labelRes(): Int = when (this) {
-    RecapPeriod.MONTH -> R.string.recap_period_month
-    RecapPeriod.QUARTER -> R.string.recap_period_quarter
-    RecapPeriod.YEAR -> R.string.recap_period_year
-    RecapPeriod.ALL_TIME -> R.string.recap_period_all_time
 }
