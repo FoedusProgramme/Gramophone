@@ -82,6 +82,12 @@ class EditMetadataFragment : BaseFragment(false) {
     private var removeArtwork = false
     private var saving = false
 
+    /**
+     * Whether the old comment was read from the file. When it is not known (Android 11+ hides
+     * the tags of a file until a write request was granted), an empty field must not delete it.
+     */
+    private var commentKnown = false
+
     private val pickArtwork: ActivityResultLauncher<PickVisualMediaRequest> =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri == null) return@registerForActivityResult
@@ -178,6 +184,14 @@ class EditMetadataFragment : BaseFragment(false) {
             saveButton.isEnabled = false
             showMessage(getString(R.string.edit_metadata_unsupported_format))
         }
+        // The comment is not part of MediaMetadata, so it has to be read from the file. On
+        // Android 11+ that only works when the file path is readable; if it is not, the field
+        // stays empty and saving keeps the old comment instead of deleting it.
+        viewLifecycleOwner.lifecycleScope.launch {
+            val fromFile = TagManager.read(mediaItem.getFile()) ?: return@launch
+            commentKnown = true
+            commentInput.setText(fromFile.comment)
+        }
     }
 
     private fun loadPickedArtwork(uri: Uri) {
@@ -243,18 +257,23 @@ class EditMetadataFragment : BaseFragment(false) {
         }
     }
 
-    private fun collectDraft() = SongMetadataDraft(
-        title = titleInput.text?.toString()?.trim().orEmpty(),
-        artist = artistInput.text?.toString()?.trim().orEmpty(),
-        album = albumInput.text?.toString()?.trim().orEmpty(),
-        albumArtist = albumArtistInput.text?.toString()?.trim().orEmpty(),
-        genre = genreInput.text?.toString()?.trim().orEmpty(),
-        year = yearInput.text?.toString()?.trim().orEmpty(),
-        track = trackInput.text?.toString()?.trim().orEmpty(),
-        disc = discInput.text?.toString()?.trim().orEmpty(),
-        composer = composerInput.text?.toString()?.trim().orEmpty(),
-        comment = commentInput.text?.toString()?.trim().orEmpty(),
-    )
+    private fun collectDraft(): SongMetadataDraft {
+        val comment = commentInput.text?.toString()?.trim().orEmpty()
+        return SongMetadataDraft(
+            title = titleInput.text?.toString()?.trim().orEmpty(),
+            artist = artistInput.text?.toString()?.trim().orEmpty(),
+            album = albumInput.text?.toString()?.trim().orEmpty(),
+            albumArtist = albumArtistInput.text?.toString()?.trim().orEmpty(),
+            genre = genreInput.text?.toString()?.trim().orEmpty(),
+            year = yearInput.text?.toString()?.trim().orEmpty(),
+            track = trackInput.text?.toString()?.trim().orEmpty(),
+            disc = discInput.text?.toString()?.trim().orEmpty(),
+            composer = composerInput.text?.toString()?.trim().orEmpty(),
+            // Null means "do not touch the old comment", which is only used when it could not
+            // be read and the user did not type anything.
+            comment = if (commentKnown) comment else comment.takeIf { it.isNotEmpty() },
+        )
+    }
 
     private fun performSave(knownItem: MediaItem? = null) {
         val id = requireArguments().getString("Id")?.toMediaStoreId() ?: return

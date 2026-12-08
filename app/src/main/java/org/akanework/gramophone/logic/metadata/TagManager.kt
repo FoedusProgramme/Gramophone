@@ -41,6 +41,10 @@ import java.util.logging.Level
 /**
  * The editable subset of a song's tags. Empty strings mean "no value" and are written as
  * deletions, so clearing a field in the UI actually removes the tag.
+ *
+ * [comment] is special: null means "leave the existing comment untouched". That is used when
+ * the comment could not be read before the edit (Android 11+ does not allow reading the tags
+ * of a file outside a MediaStore write request), so that saving does not silently delete it.
  */
 data class SongMetadataDraft(
     val title: String = "",
@@ -52,7 +56,7 @@ data class SongMetadataDraft(
     val track: String = "",
     val disc: String = "",
     val composer: String = "",
-    val comment: String = "",
+    val comment: String? = null,
 )
 
 data class ArtworkPayload(val bytes: ByteArray, val mimeType: String)
@@ -108,7 +112,7 @@ object TagManager {
                 track = tag.safeFirst(FieldKey.TRACK) ?: "",
                 disc = tag.safeFirst(FieldKey.DISC_NO) ?: "",
                 composer = tag.safeFirst(FieldKey.COMPOSER) ?: "",
-                comment = tag.safeFirst(FieldKey.COMMENT) ?: "",
+                comment = tag.safeFirst(FieldKey.COMMENT).orEmpty(),
             )
         } catch (e: Exception) {
             Log.w(TAG, "failed to read tags from ${file.path}", e)
@@ -238,7 +242,8 @@ object TagManager {
         safeSet(tag, FieldKey.TRACK, draft.track.trim())
         safeSet(tag, FieldKey.DISC_NO, draft.disc.trim())
         safeSet(tag, FieldKey.COMPOSER, draft.composer.trim())
-        safeSet(tag, FieldKey.COMMENT, draft.comment.trim())
+        // A null comment means the editor could not read the old value; keep it in that case.
+        draft.comment?.let { safeSet(tag, FieldKey.COMMENT, it.trim()) }
         if (removeArtwork) {
             try {
                 tag.deleteArtworkField()
@@ -290,6 +295,7 @@ object TagManager {
                 MediaStore.Audio.Media.ALBUM,
                 draft.album.trim().ifEmpty { MediaStore.UNKNOWN_STRING }
             )
+            put(MediaStore.Audio.Media.ALBUM_ARTIST, draft.albumArtist.trim().ifEmpty { null })
             put(MediaStore.Audio.Media.YEAR, draft.year.trim().toIntOrNull())
             put(MediaStore.Audio.Media.TRACK, draft.track.trim().toIntOrNull())
             put(MediaStore.Audio.Media.COMPOSER, draft.composer.trim().ifEmpty { null })
