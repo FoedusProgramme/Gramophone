@@ -269,6 +269,11 @@ class ViewPagerFragment : BaseFragment(true) {
         return rootView
     }
 
+    fun openLibraryTab(id: Int) {
+        val position = adapter.findPositionById(id)
+        if (position >= 0) viewPager2.setCurrentItem(position, true)
+    }
+
     fun maybeReportFullyDrawn(itemId: Int) {
         if (view != null && adapter.getItemId(viewPager2.currentItem).toInt() == itemId)
             mainActivity.maybeReportFullyDrawn()
