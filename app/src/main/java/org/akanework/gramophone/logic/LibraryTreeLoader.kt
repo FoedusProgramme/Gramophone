@@ -54,7 +54,7 @@ class LibraryTreeLoader(
         val tabs = ViewPager2Adapter.mapSettingToTabList(prefs.getString("tabs", "")!!)
         return tabs.takeWhile { it != null }
             .filterNotNull()
-            .filter { it != ViewPager2Adapter.Companion.Tab.FileSystem }
+            .filterNot { it == ViewPager2Adapter.Companion.Tab.FileSystem || it == ViewPager2Adapter.Companion.Tab.Home }
     }
 
     private fun getCategoryItem(id: String): MediaItem? {
@@ -235,6 +235,7 @@ class LibraryTreeLoader(
         ViewPager2Adapter.Companion.Tab.Folders -> "folders"
         ViewPager2Adapter.Companion.Tab.Playlist -> "playlists"
         ViewPager2Adapter.Companion.Tab.FileSystem -> "detailed_folders"
+        ViewPager2Adapter.Companion.Tab.Home -> error("Home is not a media library category")
     }
 
     fun getItem(mediaId: String): ListenableFuture<LibraryResult<MediaItem>> = scope.future(Dispatchers.Default) {
