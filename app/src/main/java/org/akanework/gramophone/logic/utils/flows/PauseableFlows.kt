@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -110,11 +111,17 @@ class CountingPauseManager(paused: SharingStarted) : PauseManager {
         }.stateIn(CoroutineScope(Dispatchers.Default), Eagerly, true)
 
     fun add(other: PauseManager) {
-        flows.value += other
+        // The list is changed from several threads (every collector adds and removes its own
+        // pause manager). A read-modify-write on StateFlow.value can lose one of those
+        // updates, which would leave a collector's pause manager - and with it its fragment or
+        // activity - in the list forever, so the update has to be atomic.
+        flows.update { list ->
+            if (list.any { it === other }) list else list + other
+        }
     }
 
     fun remove(other: PauseManager) {
-        flows.value -= other
+        flows.update { list -> list.filter { it !== other } }
     }
 }
 
