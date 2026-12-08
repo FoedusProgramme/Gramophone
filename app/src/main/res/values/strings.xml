@@ -12,6 +12,13 @@
 
     <!-- If your language uses a latin script: use "Gramophone", please do not translate. If your language uses a different script: translate "Gramophone" into your language. -->
     <string name="app_name">Nova Music</string>
+    <string name="home_tab">Home</string>
+    <string name="home_eyebrow">NOVA MUSIC</string>
+    <string name="home_headline">Your music\nYour space</string>
+    <string name="home_subtitle">All your music, organized and ready to play offline</string>
+    <string name="home_browse_music">Browse music</string>
+    <string name="home_your_library">Your library</string>
+    <string name="home_local_note">Your collection stays on your device. No streaming account required.</string>
     <!-- Menu item in home screen -->
     <string name="home_menu_search">Search</string>
     <!-- Menu item in home screen -->
