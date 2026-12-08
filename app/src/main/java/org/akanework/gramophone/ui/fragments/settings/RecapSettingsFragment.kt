@@ -101,8 +101,6 @@ class RecapSettingsFragment : BasePreferenceFragment() {
         } else {
             getString(R.string.recap_hide_mode_summary)
         }
-        findPreference<Preference>("recap_delete_data")?.isEnabled =
-            RecapSettings.isEnabled(context)
         findPreference<androidx.preference.SwitchPreferenceCompat>("recap_notifications")
             ?.isEnabled = RecapSettings.isEnabled(context)
     }
