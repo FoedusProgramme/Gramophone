@@ -655,7 +655,10 @@ fun AppWidgetManager.createWidgetInSizes(appWidgetId: Int, creator: (SizeF?) -> 
 inline fun <reified T> allowDiskAccessInStrictMode(doIt: () -> T): T {
     return if (BuildConfig.DEBUG) {
         if (Looper.getMainLooper() != Looper.myLooper()) {
-            throw IllegalStateException("allowDiskAccessInStrictMode() on wrong thread")
+            // The StrictMode policy is per thread and only the main thread gets a strict one,
+            // so a background thread has nothing to allow. This used to throw, which broke
+            // callers such as the recap alarm receiver that run off the main thread.
+            doIt()
         } else {
             val policy = StrictMode.allowThreadDiskReads()
             try {
