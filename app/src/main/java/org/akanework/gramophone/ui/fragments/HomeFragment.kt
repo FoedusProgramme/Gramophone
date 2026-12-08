@@ -22,6 +22,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import org.akanework.gramophone.R
+import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
 
 /**
  * Nova Music home landing page.
@@ -36,6 +37,7 @@ class HomeFragment : BaseFragment(null) {
         savedInstanceState: Bundle?,
     ): View {
         val root = inflater.inflate(R.layout.fragment_home, container, false)
+        root.enableEdgeToEdgePaddingListener()
         val pager = requireParentFragment() as ViewPagerFragment
 
         root.findViewById<View>(R.id.home_open_songs).setOnClickListener {
