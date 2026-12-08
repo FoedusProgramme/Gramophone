@@ -21,13 +21,24 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.MediaItem
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
+import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
+import uk.akane.libphonograph.dynamicitem.RecentlyAdded
 
 /**
  * Nova Music home landing page.
  *
- * The existing local media library and playback pipeline remain unchanged.
+ * The home feed is populated from the existing local media library.
  */
 class HomeFragment : BaseFragment(null) {
 
@@ -55,6 +66,64 @@ class HomeFragment : BaseFragment(null) {
         root.findViewById<View>(R.id.home_playlists).setOnClickListener {
             pager.openLibraryTab(R.id.playlists)
         }
+        root.findViewById<View>(R.id.home_recent_see_all).setOnClickListener {
+            pager.openLibraryTab(R.id.playlists)
+        }
+
+        val recentContainer = root.findViewById<LinearLayout>(R.id.home_recent_list)
+        val emptyState = root.findViewById<TextView>(R.id.home_recent_empty)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            mainActivity.reader.playlistListFlow.collectLatest { playlists ->
+                val recentSongs = playlists
+                    .firstOrNull { it is RecentlyAdded }
+                    ?.songList
+                    .orEmpty()
+                    .take(10)
+
+                recentContainer.removeAllViews()
+                emptyState.visibility = if (recentSongs.isEmpty()) View.VISIBLE else View.GONE
+                recentContainer.visibility = if (recentSongs.isEmpty()) View.GONE else View.VISIBLE
+
+                recentSongs.forEach { song ->
+                    val card = layoutInflater.inflate(
+                        R.layout.item_home_recent_song,
+                        recentContainer,
+                        false
+                    ) as MaterialCardView
+                    val artwork = card.findViewById<ImageView>(R.id.home_recent_artwork)
+                    val title = card.findViewById<TextView>(R.id.home_recent_title)
+                    val artist = card.findViewById<TextView>(R.id.home_recent_artist)
+
+                    title.text = song.mediaMetadata.title?.toString()
+                        ?: getString(R.string.unknown_song)
+                    artist.text = song.mediaMetadata.artist?.toString()
+                        ?: getString(R.string.unknown_artist)
+
+                    val imageRequest = ImageRequest.Builder(requireContext())
+                        .data(song.mediaMetadata.artworkUri)
+                        .placeholder(R.drawable.ic_default_cover)
+                        .error(R.drawable.ic_default_cover)
+                        .target(artwork)
+                        .build()
+                    SingletonImageLoader.get(requireContext()).enqueue(imageRequest)
+
+                    card.setOnClickListener {
+                        playRecentlyAdded(recentSongs, song)
+                    }
+                    recentContainer.addView(card)
+                }
+            }
+        }
+
         return root
+    }
+
+    private fun playRecentlyAdded(songs: List<MediaItem>, selectedSong: MediaItem) {
+        val player = mainActivity.getPlayer() ?: return
+        val startIndex = songs.indexOf(selectedSong).coerceAtLeast(0)
+        player.setMediaItems(songs, startIndex, 0L)
+        player.prepare()
+        player.play()
     }
 }
