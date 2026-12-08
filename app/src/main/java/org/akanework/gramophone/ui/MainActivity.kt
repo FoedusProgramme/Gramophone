@@ -28,6 +28,7 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Intent
 import android.content.IntentSender
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
@@ -64,6 +65,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.Log
 import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.preference.PreferenceManager
 import coil3.imageLoader
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
@@ -89,6 +91,7 @@ import org.akanework.gramophone.logic.gramophoneApplication
 import org.akanework.gramophone.logic.hasAudioPermission
 import org.akanework.gramophone.logic.hasScopedStorageV2
 import org.akanework.gramophone.logic.hasScopedStorageWithMediaTypes
+import org.akanework.gramophone.logic.metadata.MetadataHealth
 import org.akanework.gramophone.logic.needsMissingOnDestroyCallWorkarounds
 import org.akanework.gramophone.logic.postAtFrontOfQueueAsync
 import org.akanework.gramophone.logic.ui.BaseActivity
@@ -141,6 +144,20 @@ class MainActivity : BaseActivity() {
     private var pendingDeleteRequest: Bundle? = null
     private var pendingMarkIsFavoriteRequest: Bundle? = null
 
+    /**
+     * Watches whether the listening recap was turned on or off, because the reminder about
+     * songs without metadata only exists while the recap is on.
+     */
+    private val metadataHealthPrefListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key != MetadataHealth.KEY_RECAP_ENABLED) return@OnSharedPreferenceChangeListener
+            if (MetadataHealth.isTrackingEnabled(this)) {
+                refreshMetadataHealth()
+            } else {
+                MetadataHealth.clear(this)
+            }
+        }
+
     fun updateLibrary(smartScanFirst: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
                       then: (() -> Unit)? = null) {
         // If library load takes more than 2s, exit splash to avoid ANR
@@ -165,6 +182,8 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(controllerViewModel)
         enableEdgeToEdgeProperly()
+        MetadataHealth.prefs(this)
+            .registerOnSharedPreferenceChangeListener(metadataHealthPrefListener)
         if (savedInstanceState?.containsKey("AddToPlaylistPendingRequest") == true) {
             pendingPlaylistRequest = savedInstanceState.getBundle("AddToPlaylistPendingRequest")
         }
@@ -775,7 +794,19 @@ class MainActivity : BaseActivity() {
 
     fun onLibraryLoaded() {
         Log.i("MainActivity", "onLibraryLoaded()")
+        refreshMetadataHealth()
         doPlayFromIntent(intent)
+    }
+
+    /**
+     * Checks whether songs without any metadata were added to the library and updates the
+     * reminder on the home screen. Does nothing unless the listening recap is turned on.
+     */
+    fun refreshMetadataHealth() {
+        lifecycleScope.launch {
+            val songs = reader.songListFlow.first()
+            MetadataHealth.scan(this@MainActivity, songs)
+        }
     }
 
     fun maybeReportFullyDrawn() {
@@ -826,6 +857,8 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
+        MetadataHealth.prefs(this)
+            .unregisterOnSharedPreferenceChangeListener(metadataHealthPrefListener)
         // https://github.com/androidx/media/issues/805
         if (needsMissingOnDestroyCallWorkarounds()
             && (getPlayer()?.playWhenReady != true || getPlayer()?.mediaItemCount == 0)

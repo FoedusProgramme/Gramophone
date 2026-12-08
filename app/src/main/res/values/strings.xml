@@ -1335,4 +1335,21 @@ supporting local search. This string is displayed in the search bar when using G
     <string name="loading_playlists">Loading playlists...</string>
     <!-- Option to enable reordering mode for items in a list -->
     <string name="edit_mode">Enter edit mode</string>
+    <!-- Title of the small banner on the home screen that reminds the user about songs that
+    were added without any metadata -->
+    <string name="metadata_health_card_title">Songs without information</string>
+    <!-- Text of the small banner on the home screen that reminds the user about songs that
+    were added without any metadata -->
+    <plurals name="metadata_health_card_summary">
+        <item quantity="one">%d song was added without any information</item>
+        <item quantity="other">%d songs were added without any information</item>
+    </plurals>
+    <!-- Button on the metadata health banner that opens the list of songs without metadata -->
+    <string name="metadata_health_review">Review</string>
+    <!-- Title of the screen that lists the songs that were added without any metadata -->
+    <string name="metadata_health_title">Songs without information</string>
+    <!-- Text that is shown in the metadata health list when there is nothing to fix -->
+    <string name="metadata_health_empty">Every song has its information filled in.</string>
+    <!-- Content description of the button that opens the metadata editor of a song -->
+    <string name="metadata_health_edit">Edit information</string>
 </resources>

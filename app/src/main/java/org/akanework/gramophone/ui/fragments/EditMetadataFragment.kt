@@ -329,6 +329,8 @@ class EditMetadataFragment : BaseFragment(false) {
                 } catch (_: Exception) {
                 }
             }
+            // The song now has metadata, so it does not belong to the reminder anymore.
+            mainActivity.refreshMetadataHealth()
         }
     }
 

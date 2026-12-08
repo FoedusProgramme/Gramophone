@@ -26,16 +26,22 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import coil3.SingletonImageLoader
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -50,6 +56,7 @@ import kotlinx.coroutines.runBlocking
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.clone
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
+import org.akanework.gramophone.logic.metadata.MetadataHealth
 import org.akanework.gramophone.logic.needsManualSnackBarInset
 import org.akanework.gramophone.logic.updateMargin
 import org.akanework.gramophone.logic.utils.SdScanner
@@ -73,6 +80,8 @@ class ViewPagerFragment : BaseFragment(true) {
     val recycledViewPool = RecyclerView.RecycledViewPool()
     private lateinit var viewPager2: ViewPager2
     private lateinit var adapter: ViewPager2Adapter
+    private lateinit var metadataHealthCard: MaterialCardView
+    private lateinit var metadataHealthSummary: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -83,11 +92,21 @@ class ViewPagerFragment : BaseFragment(true) {
         val tabLayout = rootView.findViewById<TabLayout>(R.id.tab_layout)
         val topAppBar = rootView.findViewById<MaterialToolbar>(R.id.topAppBar)
         viewPager2 = rootView.findViewById(R.id.fragment_viewpager)
+        metadataHealthCard = rootView.findViewById(R.id.metadata_health_card)
+        metadataHealthSummary = rootView.findViewById(R.id.metadata_health_summary)
 
         appBarLayout = rootView.findViewById(R.id.appbarlayout)
         appBarLayout.enableEdgeToEdgePaddingListener()
         topAppBar.overflowIcon =
             AppCompatResources.getDrawable(requireContext(), R.drawable.ic_more_vert_alt_topappbar)
+
+        // The banner that reminds the user about songs without any metadata.
+        rootView.findViewById<View>(R.id.metadata_health_review).setOnClickListener {
+            (requireActivity() as MainActivity).startFragment(MetadataHealthFragment())
+        }
+        rootView.findViewById<View>(R.id.metadata_health_dismiss).setOnClickListener {
+            MetadataHealth.dismiss(requireContext())
+        }
 
         topAppBar.setOnMenuItemClickListener { it ->
             val activity = requireActivity() as MainActivity
@@ -267,6 +286,36 @@ class ViewPagerFragment : BaseFragment(true) {
         }
 
         return rootView
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // Show the banner as soon as there are songs that were added without any metadata.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                MetadataHealth.pending.collect { songs ->
+                    metadataHealthCard.isVisible = songs.isNotEmpty()
+                    metadataHealthSummary.text = resources.getQuantityString(
+                        R.plurals.metadata_health_card_summary,
+                        songs.size,
+                        songs.size,
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Songs may have been added while the app was in the background.
+        (requireActivity() as MainActivity).refreshMetadataHealth()
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        // Other fragments are shown by hiding this one, so coming back to the home screen
+        // does not call onResume.
+        if (!hidden) (requireActivity() as MainActivity).refreshMetadataHealth()
     }
 
     fun maybeReportFullyDrawn(itemId: Int) {
