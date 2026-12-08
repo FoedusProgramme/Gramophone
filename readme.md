@@ -1,45 +1,101 @@
 # Nova Music
 
-A modern, lightweight, and sleek offline music player for Android built with **Media3** and **Material 3 (Material You)** design principles.
+A lightweight, ad-free offline music player for Android, built with **Media3** and **Material 3 (Material You)**.
 
-## ✨ Features
-- **Clean & Minimalistic:** Light, fast, and completely ad-free experience.
-- **Material 3 & Dynamic Theming:**
-  - Adaptive player UI colors extracted dynamically from album art (Monet).
-  - Themed app icon support (Android 12+).
-- **Smart Music Library:**
-  - Fast local music scanning via `MediaStore`.
-  - Search and browse by Songs, Albums, Artists, Folders, and Filesystem.
-  - Natural sorting and custom playlist support.
-- **Synced Lyrics:**
-  - Supports `.lrc`, `.ttml`, and `.srt` formats.
-  - Smooth word/syllable karaoke-style synchronization.
-- **Audio Quality:**
-  - Full support for ReplayGain 2.0.
-  - Seamless integration with system and third-party Equalizer apps.
+> **Note:** Nova Music is a personal fork of [Gramophone](https://github.com/FoedusProgramme/Gramophone) by FoedusProgramme and its contributors. Most of the foundation comes from their work.
 
-## Credits & Acknowledgments
-This project is a personal fork and customization built upon the incredible open-source work of **[Gramophone](https://github.com)** by **[FoedusProgramme](https://github.com)** and its contributors. Huge thanks to them for creating such a clean, well-architected foundation!
+## Features
 
-## 🛠️ Building from Source
+- **Clean and minimal:** fast, no ads, no accounts, fully offline.
+- **Material 3 and dynamic theming**
+  - Player colors generated from the current album art.
+  - Themed app icon (Android 12+).
+  - Light, dark, and pure-black dark themes.
+- **Local music library**
+  - Fast scanning through `MediaStore`.
+  - Browse by songs, albums, artists, genres, dates, folders, and filesystem.
+  - Search, sorting, custom playlists, favorites, and a play queue.
+  - Folder whitelist/blacklist and a minimum song length filter.
+- **Synced lyrics**
+  - Supports `.lrc`, `.ttml`, and `.srt`.
+  - Word-by-word sync where the lyrics file provides timing.
+  - Optional lyrics in the notification and status bar (status bar lyrics only on supported devices).
+- **Audio**
+  - ReplayGain support.
+  - Playback speed and pitch control, and a sleep timer.
+  - Audio signal chain view (formats, devices, sample rates).
+  - Works with the system equalizer and third-party equalizer apps.
 
-### 1. Clone & Submodules
-This project relies on git submodules (such as Media3). Initialize them before building:
+## Requirements
+
+- JDK 21
+- Android SDK with platform 37 (`compileSdk = 37`)
+- Git with submodule support
+- A device or emulator running Android 6.0 (API 23) or newer
+
+## Building from source
+
+**1. Clone with submodules**
+
+```bash
+git clone --recurse-submodules https://github.com/eyadtamer2009/Nova-Music.git
+cd Nova-Music
+```
+
+If you already cloned without submodules:
+
 ```bash
 git submodule update --init --recursive
 ```
 
-### 2. Package Configuration
-Create a file named `package.properties` in the root directory of the repository and add the following line:
+This pulls three submodules: `media3`, `libusb-cmake`, and `farbot` (the last two live under `hificore/src/main/cpp/`).
+
+**2. Create `package.properties`** in the repository root. The build fails without this file.
+
 ```properties
 releaseType=SelfBuilt
 ```
 
-### 3. Build APK
-Run the Gradle wrapper to assemble the debug APK:
+**3. Build the debug APK**
+
 ```bash
 ./gradlew assembleDebug
 ```
 
-## 📄 License
-This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](./LICENSE) file for details.
+On Windows use `gradlew.bat assembleDebug`. The APK is written to `app/build/outputs/apk/debug/`.
+
+Release builds need signing keys supplied through `package.properties` (`NOVA_RELEASE_STORE_FILE`, `NOVA_RELEASE_STORE_PASSWORD`, `NOVA_RELEASE_KEY_ALIAS`, `NOVA_RELEASE_KEY_PASSWORD`). Never commit this file; it is already in `.gitignore`.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `app/` | The Android application |
+| `hificore/` | Native audio core (includes libusb for USB audio output) |
+| `misc/` | Extra modules: ALAC decoder and audio effect helpers |
+| `baselineprofile/` | Baseline profile generation for startup performance |
+| `media3/` | Media3 fork, included as a submodule |
+| `fastlane/` | Store metadata and release lanes (inherited from Gramophone) |
+
+The application ID is `com.nova.novamusic`. The Kotlin source packages still use the upstream `org.akanework.gramophone` namespace.
+
+## Known limitations
+
+- No prebuilt releases yet; you need to build from source.
+- The `media3` submodule points to a third-party fork ([nift4/media](https://github.com/nift4/media)). If that repository changes or disappears, builds may break.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## Credits
+
+- [Gramophone](https://github.com/FoedusProgramme/Gramophone) by FoedusProgramme and contributors, the project this is forked from.
+- [AndroidX Media3](https://github.com/androidx/media) for playback.
+- [nift4/media](https://github.com/nift4/media), the Media3 fork used as a submodule.
+
+## License
+
+Licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) for details.
+
+Because this is a derivative of a GPL-3.0 project, any distributed version of Nova Music must also be released under GPL-3.0 with its source available.
