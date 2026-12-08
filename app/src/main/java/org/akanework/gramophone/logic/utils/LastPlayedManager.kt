@@ -85,14 +85,31 @@ class LastPlayedManager(
         }
     }
 
+    /**
+     * Everything that has to be read from the player to save the queue. It is captured on the
+     * app thread, because the player may only be accessed from there.
+     */
+    private class Snapshot(
+        val data: MediaItemsWithStartPosition,
+        val repeatMode: Int,
+        val shuffleModeEnabled: Boolean,
+        val playbackParameters: PlaybackParameters,
+        val persistent: CircularShuffleOrder.Persistent?,
+        val ended: Boolean,
+        val title: String?,
+    )
+
     fun save() {
         if (!allowSavingState) {
             Log.i(TAG, "skipped save")
             return
         }
+        // Reading the player has to happen on the app thread; only the expensive
+        // serialization and the preference write are done in the background.
+        val snapshot = captureSnapshot() ?: return
         job?.cancel()
         job = CoroutineScope(Dispatchers.Default).launch {
-            saveInternal(commit = false)
+            writeSnapshot(snapshot, commit = false)
         }
     }
 
@@ -107,26 +124,49 @@ class LastPlayedManager(
         }
         job?.cancel()
         job = null
-        saveInternal(commit = true)
+        val snapshot = captureSnapshot() ?: return
+        writeSnapshot(snapshot, commit = true)
     }
 
-    private fun saveInternal(commit: Boolean) {
+    /**
+     * Reads the current player state. Must be called on the app thread.
+     */
+    private fun captureSnapshot(): Snapshot? {
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "dumping playlist...")
         }
-        val data = dumpPlaylist()
-        val repeatMode = controller.repeatMode
-        val shuffleModeEnabled = controller.shuffleModeEnabled
-        val playbackParameters = controller.playbackParameters
-        val persistent = if (controller.shuffleModeEnabled)
-            CircularShuffleOrder.Persistent(controller.exoPlayer.shuffleOrder as CircularShuffleOrder)
-        else null
-        val ended = controller.playbackState == Player.STATE_ENDED
-        val title = controller.currentTitle
+        return try {
+            Snapshot(
+                data = dumpPlaylist(),
+                repeatMode = controller.repeatMode,
+                shuffleModeEnabled = controller.shuffleModeEnabled,
+                playbackParameters = controller.playbackParameters,
+                persistent = if (controller.shuffleModeEnabled)
+                    CircularShuffleOrder.Persistent(
+                        controller.exoPlayer.shuffleOrder as CircularShuffleOrder
+                    )
+                else null,
+                ended = controller.playbackState == Player.STATE_ENDED,
+                title = controller.currentTitle,
+            )
+        } catch (e: Exception) {
+            // The player is not available (for example because it was already released).
+            Log.e(TAG, "failed to read the player state", e)
+            null
+        }
+    }
+
+    /**
+     * Serializes a snapshot and writes it to the preferences. This does not touch the player,
+     * so it is safe to run on any thread.
+     */
+    private fun writeSnapshot(snapshot: Snapshot, commit: Boolean) {
+        val data = snapshot.data
         if (BuildConfig.DEBUG) {
             Log.d(
-                TAG, "saving playlist (${data.mediaItems.size} items, repeat $repeatMode, " +
-                        "shuffle $shuffleModeEnabled, ended $ended)..."
+                TAG, "saving playlist (${data.mediaItems.size} items, repeat " +
+                        "${snapshot.repeatMode}, shuffle ${snapshot.shuffleModeEnabled}, " +
+                        "ended ${snapshot.ended})..."
             )
         }
         val lastPlayed = PrefsListUtils.dump(
@@ -170,13 +210,13 @@ class LastPlayedManager(
             putString("last_played_grp", lastPlayed.second)
             putInt("last_played_idx", data.startIndex)
             putLong("last_played_pos", data.startPositionMs)
-            putInt("repeat_mode", repeatMode)
-            putBoolean("shuffle", shuffleModeEnabled)
-            putString("shuffle_persist", persistent?.toString())
-            putBoolean("ended", ended)
-            putFloat("speed", playbackParameters.speed)
-            putFloat("pitch", playbackParameters.pitch)
-            putString("last_played_title", title)
+            putInt("repeat_mode", snapshot.repeatMode)
+            putBoolean("shuffle", snapshot.shuffleModeEnabled)
+            putString("shuffle_persist", snapshot.persistent?.toString())
+            putBoolean("ended", snapshot.ended)
+            putFloat("speed", snapshot.playbackParameters.speed)
+            putFloat("pitch", snapshot.playbackParameters.pitch)
+            putString("last_played_title", snapshot.title)
         }
     }
 
