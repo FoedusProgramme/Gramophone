@@ -34,6 +34,15 @@ import org.akanework.gramophone.logic.getFile
  */
 class RecapRecorder(private val context: Context) {
 
+    /**
+     * All database writes go through this single thread, so that the playback service never
+     * blocks on storage and the writes stay in order (a checkpoint is always written before
+     * the final version of the same session).
+     */
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "recap-writer").apply { isDaemon = true }
+    }
+
     private var currentUuid: String? = null
     private var currentMediaId: String? = null
     private var currentPath: String? = null
@@ -128,11 +137,7 @@ class RecapRecorder(private val context: Context) {
             return
         }
         if (session.msPlayed < RECAP_MIN_SESSION_MS && !session.completed) return
-        try {
-            RecapRepository(context).use { it.saveSession(session) }
-        } catch (_: Exception) {
-            // Never let a database error break playback.
-        }
+        persist(session)
     }
 
     /**
@@ -143,10 +148,27 @@ class RecapRecorder(private val context: Context) {
         discard()
         if (session == null || !canRecord()) return
         if (session.msPlayed < RECAP_MIN_SESSION_MS && !session.completed) return
+        persist(session)
+    }
+
+    /**
+     * Stops the writer thread. Already queued writes are still executed.
+     */
+    fun shutdown() {
+        writer.shutdown()
+    }
+
+    private fun persist(session: RecapSession) {
         try {
-            RecapRepository(context).use { it.saveSession(session) }
-        } catch (_: Exception) {
-            // Never let a database error break playback.
+            writer.execute {
+                try {
+                    RecapRepository(context).use { it.saveSession(session) }
+                } catch (_: Exception) {
+                    // Never let a database error break playback.
+                }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            // The recorder was already shut down.
         }
     }
 

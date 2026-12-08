@@ -902,6 +902,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         handler.removeCallbacks(recapProgressRunnable)
         if (::recapRecorder.isInitialized) {
             recapRecorder.finish()
+            recapRecorder.shutdown()
         }
         scope.cancel()
         endedWorkaroundPlayer!!.stop()

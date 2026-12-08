@@ -111,7 +111,7 @@ object RecapNotifier {
         parts.add(
             context.getString(
                 R.string.recap_notification_hours,
-                formatHours(totalHours)
+                formatHours(context, totalHours)
             )
         )
         parts.add(context.getString(R.string.recap_total_plays, totalPlays))
@@ -119,8 +119,8 @@ object RecapNotifier {
             parts.add(
                 context.getString(
                     R.string.recap_notification_top_song,
-                    it.title,
-                    it.artist
+                    it.title.ifBlank { context.getString(R.string.recap_unknown_title) },
+                    it.artist.ifBlank { context.getString(R.string.recap_unknown_artist) }
                 )
             )
         }
@@ -128,7 +128,7 @@ object RecapNotifier {
             parts.add(
                 context.getString(
                     R.string.recap_notification_top_artist,
-                    it.name
+                    it.name.ifBlank { context.getString(R.string.recap_unknown_artist) }
                 )
             )
         }

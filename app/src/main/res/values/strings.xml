@@ -455,6 +455,16 @@
     <string name="recap_notification_permission_yes">Allow</string>
     <!-- Recap: button of the notification permission dialog that denies the notifications -->
     <string name="recap_notification_permission_no">Not now</string>
+    <!-- Recap: shown instead of the artist name when a song has no artist tag -->
+    <string name="recap_unknown_artist">Unknown artist</string>
+    <!-- Recap: shown instead of the genre name when a song has no genre tag -->
+    <string name="recap_unknown_genre">Unknown genre</string>
+    <!-- Recap: shown instead of the song title when a song has no title tag -->
+    <string name="recap_unknown_title">Unknown title</string>
+    <!-- Recap: total listening time with hours and minutes. %1$d is hours, %2$02d minutes -->
+    <string name="recap_duration_hours">%1$d h %2$02d min</string>
+    <!-- Recap: total listening time with minutes only. %1$d is minutes -->
+    <string name="recap_duration_minutes">%1$d min</string>
     <!-- Ex: "Sleep timer will pause music at 10:00 PM", shown to user in dialog and as tooltip -->
     <string name="timer_expiry">Sleep timer will pause music at %s</string>
     <!-- Ex: "Sleep timer will pause music when song playing at 10:00 PM ends", that is, it will

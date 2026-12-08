@@ -66,7 +66,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.gramophoneApplication
 import org.akanework.gramophone.logic.recap.RecapArtistStat
@@ -119,17 +121,21 @@ private fun RecapScreen(period: RecapPeriod, onBack: () -> Unit) {
 
     LaunchedEffect(selectedPeriod) {
         loading = true
-        val idMap = runCatching {
-            context.gramophoneApplication.reader.idMapFlow.first()
-        }.getOrDefault(emptyMap())
-        val pathMap = runCatching {
-            context.gramophoneApplication.reader.pathMapFlow.first()
-        }.getOrDefault(emptyMap())
-        val resolver = RecapRepository.libraryResolver(idMap, pathMap)
-        val sessions = RecapRepository(context).use {
-            it.getSessions(selectedPeriod.bounds(System.currentTimeMillis()))
+        // Reading the database and aggregating can take a moment, so it must not run on the
+        // UI thread.
+        summary = withContext(Dispatchers.Default) {
+            val idMap = runCatching {
+                context.gramophoneApplication.reader.idMapFlow.first()
+            }.getOrDefault(emptyMap())
+            val pathMap = runCatching {
+                context.gramophoneApplication.reader.pathMapFlow.first()
+            }.getOrDefault(emptyMap())
+            val resolver = RecapRepository.libraryResolver(idMap, pathMap)
+            val sessions = RecapRepository(context).use {
+                it.getSessions(selectedPeriod.bounds(System.currentTimeMillis()))
+            }
+            RecapRepository.aggregate(sessions, resolver)
         }
-        summary = RecapRepository.aggregate(sessions, resolver)
         loading = false
     }
 
@@ -234,7 +240,7 @@ private fun ListeningTimeCard(summary: RecapSummary) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                formatHours(summary.totalHours),
+                formatHours(LocalContext.current, summary.totalHours),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -268,13 +274,13 @@ private fun SongRow(song: RecapSongStat) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                song.title,
+                song.title.ifBlank { stringResource(R.string.recap_unknown_title) },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                song.artist,
+                song.artist.ifBlank { stringResource(R.string.recap_unknown_artist) },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall,
@@ -297,7 +303,7 @@ private fun ArtistRow(artist: RecapArtistStat) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                artist.name,
+                artist.name.ifBlank { stringResource(R.string.recap_unknown_artist) },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge
@@ -319,7 +325,7 @@ private fun GenreRow(genre: RecapGenreStat) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                genre.name,
+                genre.name.ifBlank { stringResource(R.string.recap_unknown_genre) },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge,
@@ -346,13 +352,13 @@ private fun GenreRow(genre: RecapGenreStat) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        topSong.title,
+                        topSong.title.ifBlank { stringResource(R.string.recap_unknown_title) },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        topSong.artist,
+                        topSong.artist.ifBlank { stringResource(R.string.recap_unknown_artist) },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall,

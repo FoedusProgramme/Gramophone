@@ -40,14 +40,20 @@ object RecapOptInDialog {
      */
     fun showIfNeeded(context: Context): Boolean {
         if (RecapSettings.hasSeenPrompt(context)) return false
-        RecapSettings.markPromptSeen(context)
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.recap_opt_in_title)
             .setMessage(R.string.recap_opt_in_message)
             .setPositiveButton(R.string.recap_opt_in_yes) { _, _ ->
+                // Only remember the answer, so that a dialog that was dismissed by a
+                // configuration change is shown again instead of being lost.
+                RecapSettings.markPromptSeen(context)
                 RecapSettings.setEnabled(context, true)
+                // The notification permission can be asked right away, because the user
+                // just agreed to the recap.
+                (context as? Activity)?.let { showNotificationPermissionDialogIfNeeded(it) }
             }
             .setNegativeButton(R.string.recap_opt_in_no) { _, _ ->
+                RecapSettings.markPromptSeen(context)
                 RecapSettings.setEnabled(context, false)
             }
             .setCancelable(false)

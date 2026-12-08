@@ -48,8 +48,6 @@ class RecapSettingsActivity : BaseSettingsActivity(
  */
 class RecapSettingsFragment : BasePreferenceFragment() {
 
-    private var pendingExport = false
-
     private val exportLauncher: ActivityResultLauncher<String> =
         registerForActivityResult(ActivityResultContracts.CreateDocument(RecapBackup.MIME_TYPE)) { uri ->
             if (uri != null) doExport(uri)
@@ -148,8 +146,13 @@ class RecapSettingsFragment : BasePreferenceFragment() {
                     .setTitle(R.string.recap_delete_data)
                     .setMessage(R.string.recap_delete_data_confirm)
                     .setPositiveButton(R.string.delete) { _, _ ->
-                        RecapSettings.deleteData(requireContext())
-                        showMessage(getString(R.string.recap_data_deleted))
+                        val context = requireContext()
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            withContext(Dispatchers.IO) {
+                                RecapSettings.deleteData(context)
+                            }
+                            showMessage(getString(R.string.recap_data_deleted))
+                        }
                     }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> }
                     .show()

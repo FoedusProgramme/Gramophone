@@ -24,6 +24,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.media3.common.MediaItem
+import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.toMediaStoreId
 import java.io.Closeable
 
@@ -84,14 +85,15 @@ data class RecapSummary(
 }
 
 /**
- * Formats a number of hours as hours and minutes, e.g. "3 h 07 min".
+ * Formats a number of hours as hours and minutes, e.g. "3 h 07 min". The unit names come from
+ * the resources so that they can be translated.
  */
-fun formatHours(hours: Double): String {
+fun formatHours(context: Context, hours: Double): String {
     val totalMinutes = (hours * 60).toInt()
     val h = totalMinutes / 60
     val m = totalMinutes % 60
-    return if (h > 0) String.format("%d h %02d min", h, m)
-    else String.format("%d min", m)
+    return if (h > 0) context.getString(R.string.recap_duration_hours, h, m)
+    else context.getString(R.string.recap_duration_minutes, m)
 }
 
 /**
@@ -151,7 +153,7 @@ class RecapRepository(context: Context) : Closeable {
             selectionArgs = null
         } else {
             selection = "${RecapDatabase.COLUMN_STARTED_AT} >= ? AND " +
-                "${RecapDatabase.COLUMN_STARTED_AT} < ?"
+                "${RecapDatabase.COLUMN_STARTED_AT} <= ?"
             selectionArgs = arrayOf(bounds.first.toString(), bounds.last.toString())
         }
         db.query(
@@ -215,9 +217,6 @@ class RecapRepository(context: Context) : Closeable {
     }
 
     companion object {
-        const val UNKNOWN_ARTIST = "Unknown artist"
-        const val UNKNOWN_GENRE = "Unknown genre"
-
         /**
          * Aggregates the sessions into the numbers shown in the recap.
          *
@@ -237,13 +236,14 @@ class RecapRepository(context: Context) : Closeable {
             val days = LinkedHashMap<Long, RecapDayStat>()
             for (session in sessions) {
                 val resolved = resolver?.invoke(session)
+                // Unknown values are kept empty here; the UI fills in a translated label.
                 val title = resolved?.title?.takeIf { it.isNotBlank() }
-                    ?: session.title.takeIf { it.isNotBlank() } ?: "Unknown title"
+                    ?: session.title.takeIf { it.isNotBlank() } ?: ""
                 val artist = resolved?.artist?.takeIf { it.isNotBlank() }
-                    ?: session.artist.takeIf { it.isNotBlank() } ?: UNKNOWN_ARTIST
+                    ?: session.artist.takeIf { it.isNotBlank() } ?: ""
                 val album = resolved?.album?.takeIf { it.isNotBlank() } ?: session.album
                 val genre = resolved?.genre?.takeIf { it.isNotBlank() }
-                    ?: session.genre.takeIf { it.isNotBlank() } ?: UNKNOWN_GENRE
+                    ?: session.genre.takeIf { it.isNotBlank() } ?: ""
                 val artworkUri = resolved?.artworkUri
                 val key = session.mediaId ?: session.path ?: "$artist/$album/$title"
                 val isPlay = session.countsAsPlay()
