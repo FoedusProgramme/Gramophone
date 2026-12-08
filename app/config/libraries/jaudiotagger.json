@@ -1,0 +1,15 @@
+{
+  "uniqueId": "com.github.Adonai:jaudiotagger",
+  "developers": [{
+    "name": "Adonai",
+    "organisationUrl": "https://github.com/Adonai"
+  }],
+  "artifactVersion": "2.3.15",
+  "description": "Android-compatible fork of Jaudiotagger, a tag reading/writing library for audio formats.",
+  "name": "jaudiotagger",
+  "tag": "custom",
+  "website": "https://github.com/Adonai/jaudiotagger",
+  "licenses": [
+    "LGPL-2.1"
+  ]
+}

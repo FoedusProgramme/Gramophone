@@ -45,3 +45,9 @@
     onMoreData(...);
     onCanWriteMoreData(...);
 }
+
+# Jaudiotagger (tag reading/writing) uses reflection and desktop-only APIs in unused paths
+-keep class org.jaudiotagger.** { *; }
+-dontwarn org.jaudiotagger.**
+-dontwarn javax.imageio.**
+-dontwarn java.awt.**

@@ -115,6 +115,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.guava.await
 import org.akanework.gramophone.R
+import org.akanework.gramophone.logic.toMediaStoreId
 import org.akanework.gramophone.logic.ui.MeiZuLyricsMediaNotificationProvider
 import org.akanework.gramophone.logic.ui.isManualNotificationUpdate
 import org.akanework.gramophone.logic.utils.AfFormatInfo
@@ -685,6 +686,37 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
                         }
                     }
                 }
+        }
+        // Keep the queue in sync with the library, so that metadata edits (title, artist,
+        // album, cover) are visible in the queue and in the now playing screen right away.
+        scope.launch(Dispatchers.Default) {
+            gramophoneApplication.reader.idMapFlow.collect { idMap ->
+                withContext(Dispatchers.Main + NonCancellable) {
+                    controller?.let { controller ->
+                        for (i in 0..<controller.mediaItemCount) {
+                            val item = controller.getMediaItemAt(i)
+                            val id = item.mediaId.toMediaStoreId() ?: continue
+                            val fresh = idMap[id] ?: continue
+                            val old = item.mediaMetadata
+                            val new = fresh.mediaMetadata
+                            if (old.title != new.title || old.artist != new.artist ||
+                                old.albumTitle != new.albumTitle ||
+                                old.genre != new.genre ||
+                                old.artworkUri != new.artworkUri
+                            ) {
+                                controller.replaceMediaItem(
+                                    i, item.buildUpon().setMediaMetadata(
+                                        new.buildUpon()
+                                            // The heart rating is managed separately.
+                                            .setUserRating(old.userRating)
+                                            .build()
+                                    ).build()
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
         Log.i(TAG, "-onCreate()")
     }

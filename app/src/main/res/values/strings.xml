@@ -297,6 +297,36 @@
     <string name="album_cover">Album cover</string>
     <!-- Context menu item to edit song metadata (currently disabled) -->
     <string name="dialog_edit_metadata">Edit</string>
+    <!-- Title of the song metadata editor screen -->
+    <string name="edit_metadata">Edit metadata</string>
+    <!-- Content description of the cover art preview in the metadata editor -->
+    <string name="edit_metadata_artwork">Cover art</string>
+    <!-- Button to pick a new cover art for the song -->
+    <string name="edit_metadata_choose_artwork">Choose image</string>
+    <!-- Button to remove the embedded cover art of the song -->
+    <string name="edit_metadata_remove_artwork">Remove cover</string>
+    <!-- Label of the composer (music director) metadata field -->
+    <string name="dialog_composer">Composer</string>
+    <!-- Label of the comment metadata field -->
+    <string name="dialog_comment">Comment</string>
+    <!-- Shown in the metadata editor to explain that the audio itself is not modified -->
+    <string name="edit_metadata_audio_untouched">Only the tags are written. The audio itself is never re-encoded, so the quality stays exactly the same.</string>
+    <!-- Error shown when the song title was left empty in the metadata editor -->
+    <string name="edit_metadata_title_required">Please enter a title</string>
+    <!-- Error shown when the audio format of the song cannot be edited -->
+    <string name="edit_metadata_unsupported_format">This file format does not support editing tags</string>
+    <!-- Error shown when the song could not be found in the library anymore -->
+    <string name="edit_metadata_song_not_found">This song is no longer in your library</string>
+    <!-- Error shown when the picked cover art could not be read -->
+    <string name="edit_metadata_artwork_failed">Could not read the selected image</string>
+    <!-- Confirmation shown after the metadata was written to the file -->
+    <string name="edit_metadata_saved">Metadata saved</string>
+    <!-- Label of the save button while the metadata is being written -->
+    <string name="edit_metadata_saving">Saving…</string>
+    <!-- Error shown when the system did not grant permission to modify the file -->
+    <string name="edit_metadata_write_denied">Permission to modify this file was not granted</string>
+    <!-- Error shown when writing the metadata failed -->
+    <string name="edit_metadata_write_failed">Could not save metadata: %s</string>
     <!-- Accessibility tooltip for lyrics button in full player -->
     <string name="dialog_lyrics">Lyrics</string>
     <!-- Error message when deleting song upon user request failed unexpectedly -->

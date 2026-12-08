@@ -23,6 +23,10 @@
         android:id="@+id/details"
         android:title="@string/details" />
     <item
+        android:id="@+id/edit_metadata"
+        android:title="@string/edit_metadata"
+        android:visible="false" />
+    <item
         android:id="@+id/delete"
         android:title="@string/delete" />
     <item

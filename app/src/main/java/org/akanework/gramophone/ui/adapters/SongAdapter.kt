@@ -49,6 +49,7 @@ import org.akanework.gramophone.ui.SongPickerActivity
 import org.akanework.gramophone.ui.components.NowPlayingDrawable
 import org.akanework.gramophone.ui.fragments.ArtistSubFragment
 import org.akanework.gramophone.ui.fragments.DetailDialogFragment
+import org.akanework.gramophone.ui.fragments.EditMetadataFragment
 import org.akanework.gramophone.ui.fragments.GeneralSubFragment
 import org.akanework.gramophone.ui.fragments.SearchFragment
 import uk.akane.libphonograph.items.addDate
@@ -238,6 +239,8 @@ class SongAdapter(
 
     override fun onMenu(item: MediaItem, popupMenu: PopupMenu) {
         popupMenu.inflate(R.menu.more_menu)
+        // Only songs can have their tags edited.
+        popupMenu.menu.findItem(R.id.edit_metadata)?.isVisible = true
 
         popupMenu.setOnMenuItemClickListener { it1 ->
             when (it1.itemId) {
@@ -276,6 +279,13 @@ class SongAdapter(
 
                 R.id.details -> {
                     mainActivity.startFragment(DetailDialogFragment()) {
+                        putString("Id", item.mediaId)
+                    }
+                    true
+                }
+
+                R.id.edit_metadata -> {
+                    mainActivity.startFragment(EditMetadataFragment()) {
                         putString("Id", item.mediaId)
                     }
                     true

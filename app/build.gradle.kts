@@ -301,7 +301,10 @@ aboutLibraries {
     }
     license {
         strictMode = com.mikepenz.aboutlibraries.plugin.StrictMode.FAIL
-        allowedLicenses.addAll("Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "LGPL-2.1-or-later")
+        allowedLicenses.addAll(
+            "Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause",
+            "LGPL", "LGPL-2.1", "LGPL-2.1-or-later"
+        )
     }
 }
 
@@ -333,6 +336,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-midi:$media3Version")
     implementation("androidx.media3:media3-session:$media3Version")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.11.0")
+    // Tag reading/writing (Android fork: no java.nio.file, uses AndroidArtwork).
+    implementation("com.github.Adonai:jaudiotagger:2.3.15")
     //implementation("androidx.paging:paging-runtime-ktx:3.2.1") TODO paged, partial, flow based library loading
     //implementation("androidx.paging:paging-guava:3.2.1") TODO do we have guava? do we need this?
     implementation("androidx.preference:preference-ktx:1.2.1")

@@ -55,8 +55,21 @@ class DetailDialogFragment : BaseFragment(false) {
         val rootView = inflater.inflate(R.layout.fragment_info_song, container, false)
         rootView.findViewById<AppBarLayout>(R.id.appbarlayout).enableEdgeToEdgePaddingListener()
         rootView.findViewById<View>(R.id.scrollView).enableEdgeToEdgePaddingListener()
-        rootView.findViewById<MaterialToolbar>(R.id.topAppBar).setNavigationOnClickListener {
+        val toolbar = rootView.findViewById<MaterialToolbar>(R.id.topAppBar)
+        toolbar.setNavigationOnClickListener {
             requireActivity().supportFragmentManager.popBackStack()
+        }
+        toolbar.inflateMenu(R.menu.info_song_menu)
+        toolbar.setOnMenuItemClickListener { menuItem ->
+            if (menuItem.itemId == R.id.edit_metadata) {
+                val mediaId = requireArguments().getString("Id")
+                if (mediaId != null) {
+                    mainActivity.startFragment(EditMetadataFragment()) {
+                        putString("Id", mediaId)
+                    }
+                }
+                true
+            } else false
         }
         val id = requireArguments().getString("Id")?.toMediaStoreId()
         val mediaItem = runBlocking { mainActivity.reader.idMapFlow.map { it[id] }.first() }
