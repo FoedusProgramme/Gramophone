@@ -342,6 +342,119 @@
     <string name="fgs_failed_channel">Playback failed to resume</string>
     <!-- Sort songs/albums/etc by release date -->
     <string name="sort_by_release_date">Release date</string>
+
+    <!-- Listening recap: title of the recap screen and of the settings category -->
+    <string name="recap">Listening recap</string>
+    <!-- Recap: period selector, this month -->
+    <string name="recap_period_month">Month</string>
+    <!-- Recap: period selector, this quarter -->
+    <string name="recap_period_quarter">Quarter</string>
+    <!-- Recap: period selector, this year -->
+    <string name="recap_period_year">Year</string>
+    <!-- Recap: period selector, all time -->
+    <string name="recap_period_all_time">All time</string>
+    <!-- Recap: label of the card that shows the total listening time -->
+    <string name="recap_listening_time">Listening time</string>
+    <!-- Recap: total number of plays, %1$d is the number of plays -->
+    <string name="recap_total_plays">%1$d plays</string>
+    <!-- Recap: number of plays of an entry, %1$d is the number of plays -->
+    <string name="recap_plays">%1$d</string>
+    <!-- Recap: heading of the list of the most played songs -->
+    <string name="recap_top_songs">Top songs</string>
+    <!-- Recap: heading of the list of the most played artists -->
+    <string name="recap_top_artists">Top artists</string>
+    <!-- Recap: heading of the list of the most played genres -->
+    <string name="recap_top_genres">Top genres</string>
+    <!-- Recap: shown when there is no listening history for the selected period -->
+    <string name="recap_empty">Nothing was played in this period yet.</string>
+    <!-- Recap: settings toggle that turns the listening history on or off. Title -->
+    <string name="recap_enabled">Keep a listening history</string>
+    <!-- Recap: settings toggle that turns the listening history on or off. Subtext when on -->
+    <string name="recap_enabled_summary">Your listening history is recorded and shown in the recap.</string>
+    <!-- Recap: settings toggle that turns the listening history on or off. Subtext when off -->
+    <string name="recap_disabled_summary">Off. The recorded history is kept for 7 days and then deleted.</string>
+    <!-- Recap: settings entry that opens the recap screen. Title -->
+    <string name="recap_open">Open the recap</string>
+    <!-- Recap: settings entry that opens the recap screen. Subtext -->
+    <string name="recap_open_summary">See your top songs, artists and genres</string>
+    <!-- Recap: settings toggle for the notifications. Title -->
+    <string name="recap_notifications">Send the recap as a notification</string>
+    <!-- Recap: settings toggle for the notifications. Subtext -->
+    <string name="recap_notifications_summary">Get your monthly recap on the 28th and your yearly recap at the end of December</string>
+    <!-- Recap: settings entry for the private listening mode. Title -->
+    <string name="recap_hide_mode">Hide mode</string>
+    <!-- Recap: settings entry for the private listening mode. Subtext -->
+    <string name="recap_hide_mode_summary">Do not record anything while this is on. It resets when the app is restarted.</string>
+    <!-- Recap: settings entry for the private listening mode. Subtext while active -->
+    <string name="recap_hide_mode_active_summary">On. Nothing is being recorded.</string>
+    <!-- Recap: shown after the hide mode was switched on -->
+    <string name="recap_hide_mode_enabled">Hide mode is on. Nothing is being recorded.</string>
+    <!-- Recap: shown after the hide mode was switched off -->
+    <string name="recap_hide_mode_disabled">Hide mode is off. Your listening is being recorded again.</string>
+    <!-- Recap: title of the settings category with the data options -->
+    <string name="recap_data">Your data</string>
+    <!-- Recap: settings entry that writes the backup file. Title -->
+    <string name="recap_export">Export the backup</string>
+    <!-- Recap: settings entry that writes the backup file. Subtext -->
+    <string name="recap_export_summary">Save the listening history as a file you can send to another device</string>
+    <!-- Recap: settings entry that reads a backup file. Title -->
+    <string name="recap_import">Restore the backup</string>
+    <!-- Recap: settings entry that reads a backup file. Subtext -->
+    <string name="recap_import_summary">Continue the recap from a backup file</string>
+    <!-- Recap: settings entry that deletes the listening history. Title -->
+    <string name="recap_delete_data">Delete the listening history</string>
+    <!-- Recap: settings entry that deletes the listening history. Subtext -->
+    <string name="recap_delete_data_summary">Delete the recorded history right away</string>
+    <!-- Recap: confirmation before the listening history is deleted -->
+    <string name="recap_delete_data_confirm">The recorded listening history will be deleted right away. This cannot be undone.</string>
+    <!-- Recap: shown after the listening history was deleted -->
+    <string name="recap_data_deleted">The listening history was deleted</string>
+    <!-- Recap: shown after the backup file was written, %1$d is the number of sessions -->
+    <string name="recap_export_done">The backup was saved (%1$d sessions)</string>
+    <!-- Recap: shown when the backup file could not be written, %1$s is the reason -->
+    <string name="recap_export_failed">Could not save the backup: %1$s</string>
+    <!-- Recap: shown after a backup file was imported, %1$d is the number of sessions -->
+    <string name="recap_import_done">The backup was restored (%1$d sessions)</string>
+    <!-- Recap: shown when a backup file could not be read, %1$s is the reason -->
+    <string name="recap_import_failed">Could not restore the backup: %1$s</string>
+    <!-- Recap: title of the dialog that asks whether the user wants the recap -->
+    <string name="recap_opt_in_title">Keep a listening history?</string>
+    <!-- Recap: text of the dialog that asks whether the user wants the recap -->
+    <string name="recap_opt_in_message">Gramophone can remember what you listen to and show you a recap with your top songs, artists and genres. The history stays on this device unless you export it yourself. You can turn this off at any time in the settings.</string>
+    <!-- Recap: button of the opt-in dialog that turns the recap on -->
+    <string name="recap_opt_in_yes">Yes, keep it</string>
+    <!-- Recap: button of the opt-in dialog that turns the recap off -->
+    <string name="recap_opt_in_no">No thanks</string>
+    <!-- Recap: shown while the recap is loading. -->
+    <string name="recap_loading">Loading…</string>
+    <!-- Recap: description of the notification channel that shows the recap. -->
+    <string name="recap_notification_channel_description">Shows your monthly and yearly listening recap</string>
+    <!-- Recap: title of the generic recap notification. -->
+    <string name="recap_notification_title">Your listening recap is ready</string>
+    <!-- Recap: title of the monthly recap notification. -->
+    <string name="recap_notification_month_title">Your month in music is ready</string>
+    <!-- Recap: title of the yearly recap notification. -->
+    <string name="recap_notification_year_title">Your year in music is ready</string>
+    <!-- Recap: listening time in the recap notification, %1$s is the formatted time. -->
+    <string name="recap_notification_hours">%1$s listened</string>
+    <!-- Recap: top song in the recap notification, %1$s is the title, %2$s is the artist. -->
+    <string name="recap_notification_top_song">Top song: %1$s — %2$s</string>
+    <!-- Recap: top artist in the recap notification, %1$s is the artist. -->
+    <string name="recap_notification_top_artist">Top artist: %1$s</string>
+    <!-- Recap: settings entry that sends the backup file to another app. Title -->
+    <string name="recap_share">Send the backup</string>
+    <!-- Recap: settings entry that sends the backup file to another app. Subtext -->
+    <string name="recap_share_summary">Send the backup file to another device or app</string>
+    <!-- Recap: shown when the backup file could not be shared, %1$s is the reason -->
+    <string name="recap_share_failed">Could not send the backup: %1$s</string>
+    <!-- Recap: title of the dialog that asks whether the recap should be sent as a notification -->
+    <string name="recap_notification_permission_title">Send the recap as a notification?</string>
+    <!-- Recap: text of the dialog that asks whether the recap should be sent as a notification -->
+    <string name="recap_notification_permission_message">Gramophone can notify you about your monthly recap on the 28th and your yearly recap at the end of December. You can turn this off at any time in the settings.</string>
+    <!-- Recap: button of the notification permission dialog that allows the notifications -->
+    <string name="recap_notification_permission_yes">Allow</string>
+    <!-- Recap: button of the notification permission dialog that denies the notifications -->
+    <string name="recap_notification_permission_no">Not now</string>
     <!-- Ex: "Sleep timer will pause music at 10:00 PM", shown to user in dialog and as tooltip -->
     <string name="timer_expiry">Sleep timer will pause music at %s</string>
     <!-- Ex: "Sleep timer will pause music when song playing at 10:00 PM ends", that is, it will

@@ -57,6 +57,10 @@ class MainSettingsFragment : BasePreferenceFragment() {
             "experimental" -> {
                 startActivity(ExperimentalSettingsActivity::class.java)
             }
+
+            "personalization" -> {
+                startActivity(RecapSettingsActivity::class.java)
+            }
         }
         return super.onPreferenceTreeClick(preference)
     }

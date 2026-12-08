@@ -6,4 +6,7 @@
     <cache-path
         name="crashes"
         path="CrashLog" />
+    <cache-path
+        name="recap_backup"
+        path="RecapBackup" />
 </paths>

@@ -52,8 +52,7 @@
         android:key="personalization"
         android:layout="@layout/preference_basic"
         android:summary="@string/settings_customization_summary"
-        android:title="@string/settings_customization"
-        app:isPreferenceVisible="false" />
+        android:title="@string/settings_customization" />
 
     <Preference
         android:icon="@drawable/ic_headphones"

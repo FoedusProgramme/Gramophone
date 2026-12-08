@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~     Copyright (C) 2026 Akane Foundation
+  ~
+  ~     Gramophone is free software: you can redistribute it and/or modify
+  ~     it under the terms of the GNU General Public License as published by
+  ~     the Free Software Foundation, either version 3 of the License, or
+  ~     (at your option) any later version.
+  ~
+  ~     Gramophone is distributed in the hope that it will be useful,
+  ~     but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~     GNU General Public License for more details.
+  ~
+  ~     You should have received a copy of the GNU General Public License
+  ~     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:layout="@layout/preference_category_md"
+        android:title="@string/recap">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="recap_enabled"
+            android:layout="@layout/preference_switch"
+            android:summary="@string/recap_disabled_summary"
+            android:title="@string/recap_enabled"
+            android:widgetLayout="@layout/preference_switch_widget"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="recap_open"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/recap_open_summary"
+            android:title="@string/recap_open"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="recap_hide_mode"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/recap_hide_mode_summary"
+            android:title="@string/recap_hide_mode"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="recap_notifications"
+            android:layout="@layout/preference_switch"
+            android:summary="@string/recap_notifications_summary"
+            android:title="@string/recap_notifications"
+            android:widgetLayout="@layout/preference_switch_widget"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/preference_category_md"
+        android:title="@string/recap_data">
+
+        <Preference
+            android:key="recap_export"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/recap_export_summary"
+            android:title="@string/recap_export"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="recap_share"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/recap_share_summary"
+            android:title="@string/recap_share"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="recap_import"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/recap_import_summary"
+            android:title="@string/recap_import"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="recap_delete_data"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/recap_delete_data_summary"
+            android:title="@string/recap_delete_data"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

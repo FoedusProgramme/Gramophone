@@ -53,6 +53,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.akanework.gramophone.BuildConfig
 import org.akanework.gramophone.R
+import org.akanework.gramophone.logic.recap.RecapNotifier
+import org.akanework.gramophone.logic.recap.RecapPrivacy
+import org.akanework.gramophone.logic.recap.RecapSettings
 import org.akanework.gramophone.logic.ui.BugHandlerActivity
 import org.akanework.gramophone.logic.utils.CoilArtPipeline
 import org.akanework.gramophone.ui.LyricWidgetProvider
@@ -167,6 +170,25 @@ class GramophoneApplication : Application(), SingletonImageLoader.Factory,
                 .build()
         }
         android.util.Log.d(TAG, "GramophoneApplication.onCreate()")
+        // The hide mode is never persisted: it is reset every time the app starts, so that
+        // it can never silently record anything.
+        RecapPrivacy.reset()
+        // Delete the listening history if the recap was disabled for more than 7 days.
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                RecapSettings.purgeIfExpired(this@GramophoneApplication)
+            } catch (e: Exception) {
+                Log.w(TAG, "failed to purge the expired recap data", e)
+            }
+        }
+        // Make sure the recap notifications are scheduled. The alarms are lost when the
+        // device is rebooted, so they are set again every time the app starts.
+        try {
+            RecapNotifier.createChannel(this)
+            RecapSettings.updateNotifications(this)
+        } catch (e: Exception) {
+            Log.w(TAG, "failed to schedule the recap notifications", e)
+        }
         org.nift4.mediastorecompat.Log.setLogger(object : org.nift4.mediastorecompat.Log.Logger {
             override fun d(
                 tag: String,

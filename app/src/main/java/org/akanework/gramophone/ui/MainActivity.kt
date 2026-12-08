@@ -96,8 +96,10 @@ import org.akanework.gramophone.ui.adapters.PlaylistAdapter
 import org.akanework.gramophone.ui.components.PlayerBottomSheet
 import org.akanework.gramophone.ui.fragments.BaseFragment
 import org.akanework.gramophone.ui.fragments.GeneralSubFragment
+import org.akanework.gramophone.logic.recap.RecapSettings
 import org.akanework.gramophone.ui.fragments.SearchFragment
 import org.akanework.gramophone.ui.fragments.ViewPagerFragment
+import org.akanework.gramophone.ui.fragments.recap.RecapOptInDialog
 import org.nift4.mediastorecompat.MediaStoreCompat
 import uk.akane.libphonograph.dynamicitem.Favorite
 import uk.akane.libphonograph.manipulator.ItemManipulator
@@ -775,7 +777,35 @@ class MainActivity : BaseActivity() {
 
     fun onLibraryLoaded() {
         Log.i("MainActivity", "onLibraryLoaded()")
+        maybeShowRecapOptIn()
+        maybeShowRecapNotificationPermission()
         doPlayFromIntent(intent)
+    }
+
+    /**
+     * Asks the user once whether they want the listening recap. This is only done after the
+     * audio permission was granted, so that the question is not asked before the app is
+     * actually usable.
+     */
+    private fun maybeShowRecapOptIn() {
+        if (!hasAudioPermission()) return
+        handler.post {
+            if (isFinishing || isDestroyed) return@post
+            RecapOptInDialog.showIfNeeded(this)
+        }
+    }
+
+    /**
+     * Asks the user whether the recap may be shown as a notification. This is only done when
+     * the recap is turned on and the system permission is missing.
+     */
+    private fun maybeShowRecapNotificationPermission() {
+        if (!RecapSettings.isEnabled(this)) return
+        if (!RecapSettings.areNotificationsEnabled(this)) return
+        handler.post {
+            if (isFinishing || isDestroyed) return@post
+            RecapOptInDialog.showNotificationPermissionDialogIfNeeded(this)
+        }
     }
 
     fun maybeReportFullyDrawn() {

@@ -27,6 +27,11 @@
         android:title="@string/home_menu_equalizer"
         app:showAsAction="never" />
     <item
+        android:id="@+id/recap"
+        android:icon="@drawable/ic_article"
+        android:title="@string/recap"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/settings"
         android:icon="@drawable/ic_settings"
         android:title="@string/home_menu_settings"
