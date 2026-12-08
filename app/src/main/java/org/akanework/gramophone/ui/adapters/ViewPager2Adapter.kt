@@ -36,6 +36,7 @@ import org.akanework.gramophone.logic.getStringStrict
 import org.akanework.gramophone.logic.hasImprovedMediaStore
 import org.akanework.gramophone.ui.MainActivity
 import org.akanework.gramophone.ui.fragments.AdapterFragment
+import org.akanework.gramophone.ui.fragments.HomeFragment
 
 /**
  * This is the ViewPager2 adapter.
@@ -83,15 +84,20 @@ class ViewPager2Adapter(
 
     fun getLabelResId(position: Int) = tabs[position]!!.label
 
+    fun findPositionById(id: Int): Int = tabs.indexOfFirst { it?.id == id }
+
     override fun getItemCount() = tabs.indexOf(null)
         .also { if (it == -1) throw IllegalStateException("indexOf null is -1 in tab list?") }
 
-    override fun createFragment(position: Int): Fragment =
-        AdapterFragment().apply {
+    override fun createFragment(position: Int): Fragment {
+        val tab = tabs[position]!!
+        if (tab == Tab.Home) return HomeFragment()
+        return AdapterFragment().apply {
             arguments = Bundle().apply {
-                putInt("ID", tabs[position]!!.id)
+                putInt("ID", tab.id)
             }
         }
+    }
 
     override fun getItemId(position: Int): Long {
         return tabs[position]!!.id.toLong()
@@ -104,6 +110,7 @@ class ViewPager2Adapter(
     companion object {
         enum class Tab(val id: Int, val label: Int) {
             // Do not rename entries here, names are written to disk. Order is default tab order
+            Home(R.id.home, R.string.home_tab),
             Songs(R.id.songs, R.string.category_songs),
             Albums(R.id.albums, R.string.category_albums),
             Artists(R.id.artists, R.string.category_artists),
@@ -115,8 +122,9 @@ class ViewPager2Adapter(
         }
 
         fun mapSettingToTabList(setting: String): List<Tab?> {
-            val stList = if (!setting.isEmpty())
-                setting.split(",").flatMap {
+            val stList = mutableListOf<Tab?>().apply { add(Tab.Home) }
+            if (!setting.isEmpty()) {
+                stList.addAll(setting.split(",").flatMap {
                     if (it.isEmpty())
                         listOf(null)
                     else
@@ -127,12 +135,13 @@ class ViewPager2Adapter(
                         } catch (_: IllegalArgumentException) {
                             listOf() // this tab was removed
                         }
-                }.toMutableList()
-            else mutableListOf()
+                })
+            }
             Tab.entries.forEach {
                 if (stList.indexOf(it) != stList.lastIndexOf(it))
                     stList.removeAll { i -> i == it }
-                if (!stList.contains(it) && (it != Tab.Genres || hasImprovedMediaStore()))
+                if (!stList.contains(it) && it != Tab.Home &&
+                    (it != Tab.Genres || hasImprovedMediaStore()))
                     stList.add(it)
             }
             if (!stList.contains(null))
