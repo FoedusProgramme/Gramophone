@@ -34,6 +34,7 @@ import java.io.Closeable
 data class ResolvedSong(
     val title: String,
     val artist: String,
+    val albumArtist: String,
     val album: String,
     val genre: String,
     val artworkUri: Uri?,
@@ -240,7 +241,8 @@ class RecapRepository(context: Context) : Closeable {
                 val title = resolved?.title?.takeIf { it.isNotBlank() }
                     ?: session.title.takeIf { it.isNotBlank() } ?: ""
                 val artist = resolved?.artist?.takeIf { it.isNotBlank() }
-                    ?: session.artist.takeIf { it.isNotBlank() } ?: ""
+                    ?: session.artist.takeIf { it.isNotBlank() }
+                    ?: resolved?.albumArtist?.takeIf { it.isNotBlank() } ?: ""
                 val album = resolved?.album?.takeIf { it.isNotBlank() } ?: session.album
                 val genre = resolved?.genre?.takeIf { it.isNotBlank() }
                     ?: session.genre.takeIf { it.isNotBlank() } ?: ""
@@ -267,15 +269,27 @@ class RecapRepository(context: Context) : Closeable {
                         plays = existingSong.plays + 1,
                         msPlayed = existingSong.msPlayed + session.msPlayed,
                     )
-                    val existingArtist = artists[artist]
-                    artists[artist] = if (existingArtist == null) RecapArtistStat(
-                        name = artist,
-                        plays = 1,
-                        msPlayed = session.msPlayed,
-                    ) else existingArtist.copy(
-                        plays = existingArtist.plays + 1,
-                        msPlayed = existingArtist.msPlayed + session.msPlayed,
-                    )
+                    // A song may have several artists separated by commas ("A, B") or marked
+                    // with "feat."/"ft." ("A feat. B"). Every one of them gets the play, so a
+                    // feature counts for both artists.
+                    for (rawName in splitArtistNames(artist)) {
+                        val key = artistKey(rawName)
+                        val existingArtist = artists[key]
+                        artists[key] = if (existingArtist == null) RecapArtistStat(
+                            name = cleanArtistName(rawName),
+                            plays = 1,
+                            msPlayed = session.msPlayed,
+                        ) else existingArtist.copy(
+                            plays = existingArtist.plays + 1,
+                            msPlayed = existingArtist.msPlayed + session.msPlayed,
+                            // Prefer the best looking spelling of the name we have seen.
+                            name = if (displayScore(rawName) > displayScore(existingArtist.name)) {
+                                cleanArtistName(rawName)
+                            } else {
+                                existingArtist.name
+                            },
+                        )
+                    }
                     val existingGenre = genres[genre]
                     val genreTopSong = existingGenre?.topSong
                     val betterTopSong = when {
@@ -339,6 +353,64 @@ class RecapRepository(context: Context) : Closeable {
         }
 
         /**
+         * Matches the markers that put a featured artist into an artist tag, for example
+         * "A feat. B", "A ft. B" or "A featuring B".
+         */
+        private val FEAT_REGEX =
+            Regex("\\s+(?:feat\\.?|ft\\.?|featuring)\\s+", RegexOption.IGNORE_CASE)
+
+        /**
+         * Splits an artist tag into the individual artists.
+         *
+         * Tags can contain several artists separated by commas ("A, B") and collaborations
+         * marked with "feat.", "ft." or "featuring" ("A feat. B"). Every artist is returned
+         * separately, so that a play is counted for all of them.
+         */
+        private fun splitArtistNames(raw: String): List<String> {
+            if (raw.isBlank()) return emptyList()
+            val result = ArrayList<String>(2)
+            for (commaPart in raw.split(',')) {
+                for (featPart in FEAT_REGEX.split(commaPart)) {
+                    val name = cleanArtistName(featPart)
+                    if (name.isNotEmpty()) result.add(name)
+                }
+            }
+            return result
+        }
+
+        private fun cleanArtistName(raw: String): String = raw.trim()
+            .trim('(', '[', '{', '"', '\'', ' ')
+            .trimEnd(')', ']', '}', '"', '\'', '.', ';', ' ', '-', '–', '—')
+
+        /**
+         * A key that treats different spellings of the same artist as equal.
+         *
+         * Case, spaces, dots and every other punctuation are ignored, so "GV Prakash Kumar",
+         * "G.V. Prakash Kumar", "gv prakash kumar" and "G. V. Prakash Kumar" all produce the
+         * same key and are counted as one artist.
+         */
+        private fun artistKey(name: String): String {
+            val normalized = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD)
+                .replace(Regex("\\p{M}+"), "")
+                .lowercase()
+                .replace(Regex("[^\\p{L}\\p{N}]"), "")
+            return normalized.ifEmpty { name.trim().lowercase() }
+        }
+
+        /**
+         * Ranks the spellings of an artist name, so that the recap shows the nicest one that
+         * was seen instead of whichever happened to come first.
+         */
+        private fun displayScore(name: String): Int {
+            val cleaned = cleanArtistName(name)
+            var score = cleaned.length
+            if (cleaned.any { it.isUpperCase() }) score += 1000
+            if (cleaned.contains(' ')) score += 100
+            score -= cleaned.count { !it.isLetterOrDigit() && it != ' ' } * 10
+            return score
+        }
+
+        /**
          * Builds a resolver that looks the song up in the current library, so that metadata
          * edits are shown in the recap.
          */
@@ -355,6 +427,7 @@ class RecapRepository(context: Context) : Closeable {
                 ResolvedSong(
                     title = metadata.title?.toString().orEmpty(),
                     artist = metadata.artist?.toString().orEmpty(),
+                    albumArtist = metadata.albumArtist?.toString().orEmpty(),
                     album = metadata.albumTitle?.toString().orEmpty(),
                     genre = metadata.genre?.toString().orEmpty(),
                     artworkUri = metadata.artworkUri,
