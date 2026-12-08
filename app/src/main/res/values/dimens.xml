@@ -4,10 +4,10 @@
     <dimen name="media_seekbar_progress_amplitude">2.7dp</dimen>
     <dimen name="media_seekbar_progress_phase">8dp</dimen>
     <dimen name="media_seekbar_progress_stroke_width">3.4dp</dimen>
-    <dimen name="list_round_corner_size">6dp</dimen>
-    <dimen name="grid_round_corner_size">10dp</dimen>
+    <dimen name="list_round_corner_size">10dp</dimen>
+    <dimen name="grid_round_corner_size">16dp</dimen>
     <dimen name="tab_layout_content_padding">24dp</dimen>
-    <dimen name="grid_card_side_padding">12dp</dimen>
+    <dimen name="grid_card_side_padding">10dp</dimen>
     <!-- https://github.com/zhanghai/AndroidFastScroll/issues/3 -->
     <dimen name="afs_min_touch_target_size" tools:keep="@dimen/afs_min_touch_target_size">24dp
     </dimen>
@@ -15,8 +15,8 @@
     <dimen name="list_height">75dp</dimen>
     <dimen name="larger_list_height">78dp</dimen>
     <dimen name="grid_card_label_height">85sp</dimen>
-    <dimen name="grid_card_margin_top">8dp</dimen>
-    <dimen name="grid_card_margin_label">12.5dp</dimen>
+    <dimen name="grid_card_margin_top">10dp</dimen>
+    <dimen name="grid_card_margin_label">10dp</dimen>
     <dimen name="grid_card_padding_bottom">0dp</dimen>
     <dimen name="lyric_top_padding">36dp</dimen>
     <dimen name="lyric_bottom_padding">640dp</dimen>
