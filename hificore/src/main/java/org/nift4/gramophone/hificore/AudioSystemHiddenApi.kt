@@ -269,7 +269,7 @@ object AudioSystemHiddenApi {
 
     // ====== MISC ======
 
-    private val adapterCache = hashMapOf<VolumeChangeListener, Any>()
+    private val adapterCache = java.util.WeakHashMap<VolumeChangeListener, Any>()
     private val adapterClazz by lazy {
         Class.forName("org.nift4.audiosysfwd.AudioVolumeGroupCallbackAdapter")
     }
@@ -295,13 +295,17 @@ object AudioSystemHiddenApi {
         if (adapterCache.containsKey(cb))
             throw IllegalArgumentException("already registered $cb")
         try {
+            // The system keeps the adapter alive, so it must not hold the listener strongly:
+            // otherwise a callback that is never removed (for example because the service was
+            // killed) keeps the whole playback service in memory.
+            val ref = java.lang.ref.WeakReference(cb)
             if (Build.VERSION.SDK_INT >= 36) {
                 val adapter = adapterClazz.getDeclaredConstructor(
                     org.nift4.audiosysfwd.AudioVolumeGroupCallback::class.java
                 ).apply { isAccessible = true }
                     .newInstance(org.nift4.audiosysfwd.AudioVolumeGroupCallback {
                         // other two fields seem to be always unset
-                        cb.onVolumeChanged(it.groupId, it.flags)
+                        ref.get()?.onVolumeChanged(it.groupId, it.flags)
                     })
                 adapterCache[cb] = adapter
                 val ret = addAudioVolumeGroupCallbackFn.invoke(null, adapter) as Int
@@ -314,7 +318,7 @@ object AudioSystemHiddenApi {
                     org.nift4.audiofxfwd.VolumeGroupCallback::class.java
                 ).apply { isAccessible = true }
                     .newInstance(org.nift4.audiofxfwd.VolumeGroupCallback { a, b ->
-                        cb.onVolumeChanged(a, b)
+                        ref.get()?.onVolumeChanged(a, b)
                     })
                 adapterCache[cb] = adapter
                 addVolumeGroupCallbackFn.invoke(
@@ -324,6 +328,7 @@ object AudioSystemHiddenApi {
                 )
             }
         } catch (t: Throwable) {
+            adapterCache.remove(cb)
             throw IllegalStateException("failed to add vol cb", t)
         }
     }
@@ -331,8 +336,13 @@ object AudioSystemHiddenApi {
     @Throws(IllegalStateException::class, IllegalArgumentException::class)
     @RequiresApi(Build.VERSION_CODES.Q)
     fun removeVolumeCallback(context: Context, cb: VolumeChangeListener) {
-        val adapter =
-            adapterCache.remove(cb) ?: throw IllegalArgumentException("never registered $cb")
+        val adapter = adapterCache.remove(cb)
+        if (adapter == null) {
+            // Nothing to unregister; the callback was already removed (or never added because
+            // the registration failed). Removing a callback must always be safe.
+            Log.w(TAG, "volume callback was already removed: $cb")
+            return
+        }
         try {
             if (Build.VERSION.SDK_INT >= 36) {
                 removeAudioVolumeGroupCallbackFn.invoke(null, adapter)

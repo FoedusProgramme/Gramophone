@@ -19,9 +19,11 @@ package org.akanework.gramophone.ui.fragments
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.transition.MaterialSharedAxis
+import org.akanework.gramophone.R
 import org.akanework.gramophone.ui.MainActivity
 
 /**
@@ -63,5 +65,27 @@ abstract class BaseFragment(val wantsPlayer: Boolean? = null) : Fragment() {
         if (wantsPlayer != null) {
             (activity as MainActivity?)?.playerBottomSheet?.visible = wantsPlayer
         }
+    }
+
+    /**
+     * Releases the transition animations of this view.
+     *
+     * androidx.transition keeps the animators of a running transition in a static ThreadLocal,
+     * and every animator remembers the view it animates. When a fragment is destroyed while its
+     * transition is still running (which happens whenever the user navigates quickly), that
+     * entry stays behind and keeps the view, its fragment and the activity alive for the rest of
+     * the process. Ending the transitions of the window drops those entries.
+     */
+    override fun onDestroyView() {
+        val windowRoot = (view?.parent as? ViewGroup)
+            ?: activity?.findViewById<ViewGroup>(R.id.container)
+        if (windowRoot != null) {
+            try {
+                androidx.transition.TransitionManager.endTransitions(windowRoot)
+            } catch (_: Exception) {
+                // The window may already be gone; there is nothing to release in that case.
+            }
+        }
+        super.onDestroyView()
     }
 }
