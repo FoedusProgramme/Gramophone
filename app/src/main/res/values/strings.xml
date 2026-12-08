@@ -18,6 +18,9 @@
     <string name="home_subtitle">All your music, organized and ready to play offline</string>
     <string name="home_browse_music">Browse music</string>
     <string name="home_your_library">Your library</string>
+    <string name="home_recently_added">Recently added</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_recent_empty">Recently added tracks will appear here</string>
     <string name="home_local_note">Your collection stays on your device. No streaming account required.</string>
     <!-- Menu item in home screen -->
     <string name="home_menu_search">Search</string>
