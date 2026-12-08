@@ -28,6 +28,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
+import coil3.request.error
+import coil3.request.placeholder
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
