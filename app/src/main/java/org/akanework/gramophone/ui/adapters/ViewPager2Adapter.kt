@@ -130,7 +130,7 @@ class ViewPager2Adapter(
                     else
                         try {
                             val t = Tab.valueOf(it)
-                            if (!hasImprovedMediaStore() && t == Tab.Genres)
+                            if (t == Tab.Home || (!hasImprovedMediaStore() && t == Tab.Genres))
                                 listOf() else listOf(t)
                         } catch (_: IllegalArgumentException) {
                             listOf() // this tab was removed
