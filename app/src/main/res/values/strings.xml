@@ -455,6 +455,24 @@
     <string name="recap_notification_permission_yes">Allow</string>
     <!-- Recap: button of the notification permission dialog that denies the notifications -->
     <string name="recap_notification_permission_no">Not now</string>
+    <!-- Recap: title of the first page and of the shared image for a monthly recap -->
+    <string name="recap_hero_month">Your month in music</string>
+    <!-- Recap: title of the first page and of the shared image for a quarterly recap -->
+    <string name="recap_hero_quarter">Your quarter in music</string>
+    <!-- Recap: title of the first page and of the shared image for a yearly recap -->
+    <string name="recap_hero_year">Your year in music</string>
+    <!-- Recap: title of the first page and of the shared image for the whole history -->
+    <string name="recap_hero_all_time">Your music so far</string>
+    <!-- Recap: button in the top bar that opens the share sheet -->
+    <string name="recap_share_action">Share</string>
+    <!-- Recap: title of the system share sheet used to share the recap image -->
+    <string name="recap_share_image_chooser">Share your recap</string>
+    <!-- Recap: shown when the share image could not be created. %1$s is an error detail -->
+    <string name="recap_share_image_failed">Could not create the share image: %1$s</string>
+    <!-- Recap: small header on the shared image -->
+    <string name="recap_share_header">My Gramophone recap</string>
+    <!-- Recap: footer on the shared image -->
+    <string name="recap_share_made_with">Made with Gramophone</string>
     <!-- Recap: shown instead of the artist name when a song has no artist tag -->
     <string name="recap_unknown_artist">Unknown artist</string>
     <!-- Recap: shown instead of the genre name when a song has no genre tag -->

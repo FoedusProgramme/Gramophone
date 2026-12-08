@@ -9,4 +9,7 @@
     <cache-path
         name="recap_backup"
         path="RecapBackup" />
+    <cache-path
+        name="recap_share"
+        path="RecapShare" />
 </paths>
