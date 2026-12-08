@@ -90,6 +90,27 @@ class LastPlayedManager(
             Log.i(TAG, "skipped save")
             return
         }
+        job?.cancel()
+        job = CoroutineScope(Dispatchers.Default).launch {
+            saveInternal(commit = false)
+        }
+    }
+
+    /**
+     * Blocking variant of [save] for [android.app.Service.onDestroy], where the process may be
+     * killed right after returning. Using apply() there can lose the last queue state.
+     */
+    fun saveNow() {
+        if (!allowSavingState) {
+            Log.i(TAG, "skipped save (now)")
+            return
+        }
+        job?.cancel()
+        job = null
+        saveInternal(commit = true)
+    }
+
+    private fun saveInternal(commit: Boolean) {
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "dumping playlist...")
         }
@@ -101,63 +122,61 @@ class LastPlayedManager(
             CircularShuffleOrder.Persistent(controller.exoPlayer.shuffleOrder as CircularShuffleOrder)
         else null
         val ended = controller.playbackState == Player.STATE_ENDED
-        job?.cancel()
-        job = CoroutineScope(Dispatchers.Default).launch {
-            if (BuildConfig.DEBUG) {
-                Log.d(
-                    TAG, "saving playlist (${data.mediaItems.size} items, repeat $repeatMode, " +
-                            "shuffle $shuffleModeEnabled, ended $ended)..."
-                )
-            }
-            val lastPlayed = PrefsListUtils.dump(
-                data.mediaItems.map {
-                    val b = SafeDelimitedStringConcat(":")
-                    // add new entries at the bottom and remember they are null for upgrade path
-                    b.writeStringUnsafe("ver_" + 3)
-                    b.writeStringSafe(it.mediaId)
-                    b.writeUri(it.localConfiguration?.uri)
-                    b.writeStringSafe(it.localConfiguration?.mimeType)
-                    b.writeStringSafe(it.mediaMetadata.title)
-                    b.writeStringSafe(it.mediaMetadata.artist)
-                    b.writeStringSafe(it.mediaMetadata.albumTitle)
-                    b.writeStringSafe(it.mediaMetadata.albumArtist)
-                    b.writeUri(it.mediaMetadata.artworkUri)
-                    b.writeInt(it.mediaMetadata.trackNumber)
-                    b.writeInt(it.mediaMetadata.discNumber)
-                    b.writeInt(it.mediaMetadata.recordingYear)
-                    b.writeInt(it.mediaMetadata.releaseYear)
-                    b.writeBool(it.mediaMetadata.isBrowsable)
-                    b.writeBool(it.mediaMetadata.isPlayable)
-                    b.writeLong(it.mediaMetadata.addDate)
-                    b.writeStringSafe(it.mediaMetadata.writer)
-                    b.writeStringSafe(it.mediaMetadata.compilation)
-                    b.writeStringSafe(it.mediaMetadata.composer)
-                    b.writeStringSafe(it.mediaMetadata.genre)
-                    b.writeInt(it.mediaMetadata.recordingDay)
-                    b.writeInt(it.mediaMetadata.recordingMonth)
-                    b.writeLong(it.mediaMetadata.artistId)
-                    b.writeLong(it.mediaMetadata.albumId)
-                    b.writeStringSafe(it.mediaMetadata.author)
-                    b.writeLong(it.mediaMetadata.durationMs)
-                    b.writeLong(it.mediaMetadata.modifiedDate)
-                    b.writeStringSafe(it.mediaMetadata.cdTrackNumber)
-                    b.writeUri(it.mediaMetadata.hdArtworkUri)
-                    b.writeStringSafe(it.getFile()?.path)
-                    b.toString()
-                })
-            prefs.edit {
-                putStringSet("last_played_lst", lastPlayed.first)
-                putString("last_played_grp", lastPlayed.second)
-                putInt("last_played_idx", data.startIndex)
-                putLong("last_played_pos", data.startPositionMs)
-                putInt("repeat_mode", repeatMode)
-                putBoolean("shuffle", shuffleModeEnabled)
-                putString("shuffle_persist", persistent?.toString())
-                putBoolean("ended", ended)
-                putFloat("speed", playbackParameters.speed)
-                putFloat("pitch", playbackParameters.pitch)
-                apply()
-            }
+        val title = controller.currentTitle
+        if (BuildConfig.DEBUG) {
+            Log.d(
+                TAG, "saving playlist (${data.mediaItems.size} items, repeat $repeatMode, " +
+                        "shuffle $shuffleModeEnabled, ended $ended)..."
+            )
+        }
+        val lastPlayed = PrefsListUtils.dump(
+            data.mediaItems.map {
+                val b = SafeDelimitedStringConcat(":")
+                // add new entries at the bottom and remember they are null for upgrade path
+                b.writeStringUnsafe("ver_" + 3)
+                b.writeStringSafe(it.mediaId)
+                b.writeUri(it.localConfiguration?.uri)
+                b.writeStringSafe(it.localConfiguration?.mimeType)
+                b.writeStringSafe(it.mediaMetadata.title)
+                b.writeStringSafe(it.mediaMetadata.artist)
+                b.writeStringSafe(it.mediaMetadata.albumTitle)
+                b.writeStringSafe(it.mediaMetadata.albumArtist)
+                b.writeUri(it.mediaMetadata.artworkUri)
+                b.writeInt(it.mediaMetadata.trackNumber)
+                b.writeInt(it.mediaMetadata.discNumber)
+                b.writeInt(it.mediaMetadata.recordingYear)
+                b.writeInt(it.mediaMetadata.releaseYear)
+                b.writeBool(it.mediaMetadata.isBrowsable)
+                b.writeBool(it.mediaMetadata.isPlayable)
+                b.writeLong(it.mediaMetadata.addDate)
+                b.writeStringSafe(it.mediaMetadata.writer)
+                b.writeStringSafe(it.mediaMetadata.compilation)
+                b.writeStringSafe(it.mediaMetadata.composer)
+                b.writeStringSafe(it.mediaMetadata.genre)
+                b.writeInt(it.mediaMetadata.recordingDay)
+                b.writeInt(it.mediaMetadata.recordingMonth)
+                b.writeLong(it.mediaMetadata.artistId)
+                b.writeLong(it.mediaMetadata.albumId)
+                b.writeStringSafe(it.mediaMetadata.author)
+                b.writeLong(it.mediaMetadata.durationMs)
+                b.writeLong(it.mediaMetadata.modifiedDate)
+                b.writeStringSafe(it.mediaMetadata.cdTrackNumber)
+                b.writeUri(it.mediaMetadata.hdArtworkUri)
+                b.writeStringSafe(it.getFile()?.path)
+                b.toString()
+            })
+        prefs.edit(commit = commit) {
+            putStringSet("last_played_lst", lastPlayed.first)
+            putString("last_played_grp", lastPlayed.second)
+            putInt("last_played_idx", data.startIndex)
+            putLong("last_played_pos", data.startPositionMs)
+            putInt("repeat_mode", repeatMode)
+            putBoolean("shuffle", shuffleModeEnabled)
+            putString("shuffle_persist", persistent?.toString())
+            putBoolean("ended", ended)
+            putFloat("speed", playbackParameters.speed)
+            putFloat("pitch", playbackParameters.pitch)
+            putString("last_played_title", title)
         }
     }
 
@@ -172,7 +191,7 @@ class LastPlayedManager(
             Log.d(TAG, "decoding playlist...")
         }
         withContext(Dispatchers.Default) {
-            val seed = try {
+            var seed = try {
                 CircularShuffleOrder.Persistent.deserialize(
                     prefs.getString(
                         "shuffle_persist",
@@ -181,7 +200,7 @@ class LastPlayedManager(
                 )
             } catch (e: Exception) {
                 eraseShuffleOrder()
-                throw e
+                null
             }
             try {
                 val lastPlayedLst = prefs.getStringSet("last_played_lst", null)?.toSet()
@@ -199,121 +218,57 @@ class LastPlayedManager(
                     prefs.getFloat("speed", 1f),
                     prefs.getFloat("pitch", 1f)
                 )
-                val data = MediaItemsWithStartPosition(
+                val rawList = try {
                     PrefsListUtils.parse(lastPlayedLst, lastPlayedGrp)
-                        .map {
-                            val b = SafeDelimitedStringDecat(":", it)
-                            // add new entries at the bottom and remember they are null for upgrade path
-                            val versionStr = b.readStringUnsafe()
-                            val version = versionStr.let {
-                                if (it?.startsWith("ver_") == true)
-                                    it.substring("ver_".length).toInt()
-                                else 0
-                            }
-                            val mediaId = if (version == 0) {
-                                "MediaStore:$versionStr" // used to be mediaId
-                            } else b.readStringSafe()
-                            var uri = b.readUri()
-                            if (version == 0 && uri?.toString()?.let {
-                                    it.startsWith("/storage/") || it.startsWith("/mnt/")
-                                            || (@SuppressLint("SdCardPath")
-                                    it.startsWith("/sdcard/"))
-                                } == true)
-                                uri = uri.buildUpon().scheme("file").build()
-                            val mimeType = b.readStringSafe()
-                            val title = b.readStringSafe()
-                            val artist = b.readStringSafe()
-                            val album = b.readStringSafe()
-                            val albumArtist = b.readStringSafe()
-                            val imgUri = b.readUri()
-                            val trackNumber = b.readInt()
-                            val discNumber = b.readInt()
-                            val recordingYear = b.readInt()
-                            val releaseYear = b.readInt()
-                            val isBrowsable = b.readBool()
-                            val isPlayable = b.readBool()
-                            val addDate = b.readLong()
-                            val writer = b.readStringSafe()
-                            val compilation = b.readStringSafe()
-                            val composer = b.readStringSafe()
-                            val genre = b.readStringSafe()
-                            val recordingDay = b.readInt()
-                            val recordingMonth = b.readInt()
-                            val artistId = b.readLong()
-                            val albumId = b.readLong()
-                            if (version < 1)
-                                b.skip() // used to be GenreId
-                            val author = b.readStringSafe()
-                            if (version < 1)
-                                b.skip() // used to be CdTrackNumber
-                            val duration = b.readLong()
-                            if (version < 1)
-                                b.skip() // used to be Path
-                            val modifiedDate = b.readLong()
-                            val cdTrackNumber = b.readStringSafe()
-                            if (version < 3)
-                                b.skip() // used to be AlbumYear
-                            val hdArtworkUri = b.readUri()
-                            val file = if (version >= 2) b.readStringSafe() else uri.let {
-                                uri = ContentUris.withAppendedId(
-                                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                                    mediaId!!.substring("MediaStore:".length).toLong())
-                                it!!.toFile().path
-                            }
-                            MediaItem.Builder()
-                                .setUri(uri)
-                                .setMediaId(mediaId!!)
-                                .setMimeType(mimeType)
-                                .setMediaMetadata(
-                                    MediaMetadata
-                                        .Builder()
-                                        .setTitle(title)
-                                        .setArtist(artist)
-                                        .setWriter(writer)
-                                        .setAuthor(author)
-                                        .setComposer(composer)
-                                        .setGenre(genre)
-                                        .setCompilation(compilation)
-                                        .setRecordingDay(recordingDay)
-                                        .setRecordingMonth(recordingMonth)
-                                        .setAlbumTitle(album)
-                                        .setAlbumArtist(albumArtist)
-                                        .setArtworkUri(imgUri)
-                                        .setTrackNumber(trackNumber)
-                                        .setDiscNumber(discNumber)
-                                        .setRecordingYear(recordingYear)
-                                        .setReleaseYear(releaseYear)
-                                        .setDurationMs(duration)
-                                        .setIsBrowsable(isBrowsable)
-                                        .setIsPlayable(isPlayable)
-                                        .setExtras(Bundle().apply {
-                                            if (addDate != null) {
-                                                putLong(EXTRA_ADD_DATE, addDate)
-                                            }
-                                            if (artistId != null) {
-                                                putLong(EXTRA_ARTIST_ID, artistId)
-                                            }
-                                            if (albumId != null) {
-                                                putLong(EXTRA_ALBUM_ID, albumId)
-                                            }
-                                            putString(EXTRA_CD_TRACK_NUMBER, cdTrackNumber)
-                                            if (modifiedDate != null) {
-                                                putLong(EXTRA_MODIFIED_DATE, modifiedDate)
-                                            }
-                                            if (hdArtworkUri != null) {
-                                                putParcelable(EXTRA_HD_ARTWORK_URI, hdArtworkUri)
-                                            }
-                                            if (file != null) {
-                                                putString(EXTRA_FILE, file)
-                                            }
-                                        })
-                                        .build()
-                                )
-                                .build()
-                        },
-                    lastPlayedIdx,
-                    lastPlayedPos,
-                )
+                } catch (e: Exception) {
+                    // The stored set is inconsistent; this is recoverable (queue was saved
+                    // before a crash/partial write), so start fresh instead of crashing.
+                    Log.e(TAG, Log.getThrowableString(e)!!)
+                    callback(null)
+                    return@withContext
+                }
+                if (rawList.isEmpty()) {
+                    callback(null)
+                    return@withContext
+                }
+                val startRawIndex = lastPlayedIdx.coerceIn(0, rawList.size - 1)
+                // Parse each entry on its own: one deleted/corrupt song must not throw away
+                // the whole queue (this used to make the player fall back to library order).
+                val parsed = ArrayList<Pair<Int, MediaItem>>(rawList.size)
+                var startMediaId: String? = null
+                for ((rawIndex, raw) in rawList.withIndex()) {
+                    try {
+                        val item = parseMediaItem(raw)
+                        parsed.add(rawIndex to item)
+                        if (rawIndex == startRawIndex) {
+                            startMediaId = item.mediaId
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "skipping unreadable queue item at $rawIndex", e)
+                    }
+                }
+                if (parsed.isEmpty()) {
+                    Log.w(TAG, "no queue item could be restored")
+                    callback(null)
+                    return@withContext
+                }
+                val mediaItems = parsed.map { it.second }
+                val startIndex = parsed.indexOfFirst { it.second.mediaId == startMediaId }
+                    .takeIf { it >= 0 }
+                    ?: parsed.indexOfFirst { it.first >= startRawIndex }
+                        .takeIf { it >= 0 }
+                    ?: (parsed.size - 1)
+                if (seed?.data != null && seed.data!!.size != mediaItems.size) {
+                    // A queue edit (add/remove/reorder) changes the shuffle order size. Rather
+                    // than dropping the queue, let the player generate a fresh shuffle order.
+                    Log.w(
+                        TAG, "bad shuffle order size ${seed.data!!.size} for " +
+                                "${mediaItems.size} items, regenerating"
+                    )
+                    seed = null
+                    eraseShuffleOrder()
+                }
+                val data = MediaItemsWithStartPosition(mediaItems, startIndex, lastPlayedPos)
                 if (BuildConfig.DEBUG) {
                     Log.d(
                         TAG,
@@ -321,11 +276,13 @@ class LastPlayedManager(
                                 "shuffle $shuffleModeEnabled, ended $ended)..."
                     )
                 }
-                if (seed.data != null && seed.data.size != data.mediaItems.size)
-                    throw IllegalStateException("Bad shuffle order size ${seed.data.size} for" +
-                            " ${data.mediaItems.size} items")
-                callback(RestoredPlaylist(data, "LastPlayedManager" /* TODO(MQ) */,
-                    seed, ended, repeatMode, shuffleModeEnabled, playbackParameters))
+                val title = prefs.getString("last_played_title", null)?.ifEmpty { null }
+                callback(
+                    RestoredPlaylist(
+                        data, title ?: "Last played", seed, ended, repeatMode,
+                        shuffleModeEnabled, playbackParameters
+                    )
+                )
                 return@withContext
             } catch (e: Exception) {
                 try {
@@ -337,6 +294,117 @@ class LastPlayedManager(
                 return@withContext
             }
         }
+    }
+
+    private fun parseMediaItem(it: String): MediaItem {
+        val b = SafeDelimitedStringDecat(":", it)
+        // add new entries at the bottom and remember they are null for upgrade path
+        val versionStr = b.readStringUnsafe()
+        val version = versionStr.let {
+            if (it?.startsWith("ver_") == true)
+                it.substring("ver_".length).toInt()
+            else 0
+        }
+        val mediaId = if (version == 0) {
+            "MediaStore:$versionStr" // used to be mediaId
+        } else b.readStringSafe()
+        var uri = b.readUri()
+        if (version == 0 && uri?.toString()?.let {
+                it.startsWith("/storage/") || it.startsWith("/mnt/")
+                        || (@SuppressLint("SdCardPath")
+                it.startsWith("/sdcard/"))
+            } == true)
+            uri = uri.buildUpon().scheme("file").build()
+        val mimeType = b.readStringSafe()
+        val title = b.readStringSafe()
+        val artist = b.readStringSafe()
+        val album = b.readStringSafe()
+        val albumArtist = b.readStringSafe()
+        val imgUri = b.readUri()
+        val trackNumber = b.readInt()
+        val discNumber = b.readInt()
+        val recordingYear = b.readInt()
+        val releaseYear = b.readInt()
+        val isBrowsable = b.readBool()
+        val isPlayable = b.readBool()
+        val addDate = b.readLong()
+        val writer = b.readStringSafe()
+        val compilation = b.readStringSafe()
+        val composer = b.readStringSafe()
+        val genre = b.readStringSafe()
+        val recordingDay = b.readInt()
+        val recordingMonth = b.readInt()
+        val artistId = b.readLong()
+        val albumId = b.readLong()
+        if (version < 1)
+            b.skip() // used to be GenreId
+        val author = b.readStringSafe()
+        if (version < 1)
+            b.skip() // used to be CdTrackNumber
+        val duration = b.readLong()
+        if (version < 1)
+            b.skip() // used to be Path
+        val modifiedDate = b.readLong()
+        val cdTrackNumber = b.readStringSafe()
+        if (version < 3)
+            b.skip() // used to be AlbumYear
+        val hdArtworkUri = b.readUri()
+        val file = if (version >= 2) b.readStringSafe() else uri.let {
+            uri = ContentUris.withAppendedId(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                mediaId!!.substring("MediaStore:".length).toLong())
+            it!!.toFile().path
+        }
+        return MediaItem.Builder()
+            .setUri(uri)
+            .setMediaId(mediaId!!)
+            .setMimeType(mimeType)
+            .setMediaMetadata(
+                MediaMetadata
+                    .Builder()
+                    .setTitle(title)
+                    .setArtist(artist)
+                    .setWriter(writer)
+                    .setAuthor(author)
+                    .setComposer(composer)
+                    .setGenre(genre)
+                    .setCompilation(compilation)
+                    .setRecordingDay(recordingDay)
+                    .setRecordingMonth(recordingMonth)
+                    .setAlbumTitle(album)
+                    .setAlbumArtist(albumArtist)
+                    .setArtworkUri(imgUri)
+                    .setTrackNumber(trackNumber)
+                    .setDiscNumber(discNumber)
+                    .setRecordingYear(recordingYear)
+                    .setReleaseYear(releaseYear)
+                    .setDurationMs(duration)
+                    .setIsBrowsable(isBrowsable)
+                    .setIsPlayable(isPlayable)
+                    .setExtras(Bundle().apply {
+                        if (addDate != null) {
+                            putLong(EXTRA_ADD_DATE, addDate)
+                        }
+                        if (artistId != null) {
+                            putLong(EXTRA_ARTIST_ID, artistId)
+                        }
+                        if (albumId != null) {
+                            putLong(EXTRA_ALBUM_ID, albumId)
+                        }
+                        putString(EXTRA_CD_TRACK_NUMBER, cdTrackNumber)
+                        if (modifiedDate != null) {
+                            putLong(EXTRA_MODIFIED_DATE, modifiedDate)
+                        }
+                        if (hdArtworkUri != null) {
+                            putParcelable(EXTRA_HD_ARTWORK_URI, hdArtworkUri)
+                        }
+                        if (file != null) {
+                            putString(EXTRA_FILE, file)
+                        }
+                    })
+                    .build()
+            )
+            .build()
     }
 }
 

@@ -209,6 +209,18 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
     private var controller: MediaBrowser? = null
     lateinit var qb: QueueBoard
     private val sendLyrics = Runnable { scheduleSendingLyrics(false) }
+    /**
+     * Periodically persist the queue position while playing. Without this, a process kill can
+     * lose hours of queue position because saves otherwise only happen on transitions.
+     */
+    private val periodicQueueSave = object : Runnable {
+        override fun run() {
+            if (controller?.isPlaying == true) {
+                lastPlayedManager.save()
+                handler.postDelayed(this, 60_000L)
+            }
+        }
+    }
     var lyrics: SemanticLyrics? = null
         private set
     val syncedLyrics
@@ -614,7 +626,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
                         if (lastPlayedManager.allowSavingState)
                             return@withContext // media items were already applied to player
                         try {
-                            if (list.size >= items.items.startIndex) {
+                            if (items.items.startIndex in list.indices) {
                                 endedWorkaroundPlayer?.setMediaItems(
                                     list,
                                     items.items.startIndex,
@@ -818,12 +830,14 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         unregisterReceiver(seekReceiver)
         unregisterReceiver(btReceiver)
         prefs.unregisterOnSharedPreferenceChangeListener(this)
-        // Important: this must happen before sending stop() as that changes state ENDED -> IDLE
-        lastPlayedManager.save()
+        // Important: this must happen before sending stop() as that changes state ENDED -> IDLE.
+        // Use the blocking variant: the process may be killed right after onDestroy returns.
+        lastPlayedManager.saveNow()
         scope.cancel()
         endedWorkaroundPlayer!!.stop()
         handler.removeCallbacks(timer)
         handler.removeCallbacks(sendLyrics)
+        handler.removeCallbacks(periodicQueueSave)
         mediaSession!!.setOptOutOfMediaButtonPlaybackResumption(controller!!.currentTimeline.isEmpty)
         proxy?.let {
             it.adapter.closeProfileProxy(BluetoothProfile.A2DP, it.a2dp)
@@ -1628,6 +1642,9 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        // Persist the queue even when the service keeps running, so a later process kill still
+        // has the latest state.
+        handler.post { lastPlayedManager.save() }
         if (prefs.getBooleanStrict("stopPlayingWhenDismissTask", false) &&
             rootIntent?.component != ComponentName(this, AudioPreviewActivity::class.java)
         ) {
@@ -1644,6 +1661,10 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         scheduleSendingLyrics(false)
         lastPlayedManager.save()
+        handler.removeCallbacks(periodicQueueSave)
+        if (isPlaying) {
+            handler.postDelayed(periodicQueueSave, 60_000L)
+        }
     }
 
     override fun onEvents(player: Player, events: Player.Events) {
@@ -1684,16 +1705,12 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
     }
     override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
         refreshMediaButtonCustomLayout()
-        if (needsMissingOnDestroyCallWorkarounds()) {
-            handler.post { lastPlayedManager.save() }
-        }
+        handler.post { lastPlayedManager.save() }
     }
 
     override fun onRepeatModeChanged(repeatMode: Int) {
         refreshMediaButtonCustomLayout()
-        if (needsMissingOnDestroyCallWorkarounds()) {
-            handler.post { lastPlayedManager.save() }
-        }
+        handler.post { lastPlayedManager.save() }
     }
 
     override fun onTimelineChanged(timeline: Timeline, reason: @Player.TimelineChangeReason Int) {
