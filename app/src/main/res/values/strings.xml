@@ -12,6 +12,7 @@
 
     <!-- If your language uses a latin script: use "Gramophone", please do not translate. If your language uses a different script: translate "Gramophone" into your language. -->
     <string name="app_name">Nova Music</string>
+    <string name="home_tab">Home</string>
     <string name="home_eyebrow">NOVA MUSIC</string>
     <string name="home_headline">Your music\nYour space</string>
     <string name="home_subtitle">All your music, organized and ready to play offline</string>
