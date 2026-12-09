@@ -16,6 +16,7 @@ dependencyResolutionManagement {
         maven("https://jitpack.io") {
             content {
                 includeGroup("com.github.philburk")
+                includeGroup("com.github.Dimezis")
             }
         }
     }
