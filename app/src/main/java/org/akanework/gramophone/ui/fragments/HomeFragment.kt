@@ -29,8 +29,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
-import coil3.SingletonImageLoader
-import coil3.request.ImageRequest
+import coil3.load
 import coil3.request.error
 import coil3.request.placeholder
 import com.google.android.material.card.MaterialCardView
@@ -127,13 +126,10 @@ class HomeFragment : BaseFragment(null) {
                     artist.text = song.mediaMetadata.artist?.toString()
                         ?: getString(R.string.unknown_artist)
 
-                    val imageRequest = ImageRequest.Builder(requireContext())
-                        .data(song.mediaMetadata.artworkUri)
-                        .placeholder(R.drawable.ic_default_cover)
-                        .error(R.drawable.ic_default_cover)
-                        .target(artwork)
-                        .build()
-                    SingletonImageLoader.get(requireContext()).enqueue(imageRequest)
+                    artwork.load(song.mediaMetadata.artworkUri) {
+                        placeholder(R.drawable.ic_default_cover)
+                        error(R.drawable.ic_default_cover)
+                    }
 
                     card.setOnClickListener {
                         playRecentlyAdded(recentSongs, song)
