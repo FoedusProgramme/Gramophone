@@ -22,6 +22,23 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ProgressBar
+        android:id="@+id/preview_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="0dp"
+        android:layout_height="2dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="6dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressBackgroundTint="?attr/colorOutlineVariant"
+        android:progressTint="?attr/colorPrimary"
+        android:indeterminate="false"
+        app:layout_constraintBottom_toBottomOf="@id/mini_player_surface"
+        app:layout_constraintEnd_toEndOf="@id/mini_player_surface"
+        app:layout_constraintStart_toStartOf="@id/mini_player_surface" />
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/preview_album_frame"
         style="?materialCardViewFilledStyle"
