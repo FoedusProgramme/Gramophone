@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="156dp"
-    android:layout_height="wrap_content"
+    android:layout_height="210dp"
     android:layout_marginEnd="12dp"
     android:clickable="true"
     android:focusable="true"
@@ -13,18 +13,14 @@
     app:strokeColor="?attr/colorOutlineVariant"
     app:strokeWidth="1dp">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="9dp">
+        android:layout_height="match_parent">
 
-        <com.google.android.material.card.MaterialCardView
+        <eightbitlab.com.blurview.BlurTarget
+            android:id="@+id/home_recent_blur_target"
             android:layout_width="match_parent"
-            android:layout_height="138dp"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            android:layout_height="match_parent">
 
             <ImageView
                 android:id="@+id/home_recent_artwork"
@@ -33,29 +29,48 @@
                 android:contentDescription="@string/dialog_album"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_default_cover" />
-        </com.google.android.material.card.MaterialCardView>
+        </eightbitlab.com.blurview.BlurTarget>
 
-        <TextView
-            android:id="@+id/home_recent_title"
+        <eightbitlab.com.blurview.BlurView
+            android:id="@+id/home_recent_glass"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="11dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            tools:text="Track title" />
+            android:layout_height="82dp"
+            android:layout_gravity="bottom"
+            android:clipToOutline="true"
+            android:paddingStart="11dp"
+            android:paddingTop="9dp"
+            android:paddingEnd="11dp"
+            android:paddingBottom="9dp"
+            app:blurOverlayColor="#99101A2E">
 
-        <TextView
-            android:id="@+id/home_recent_artist"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="12sp"
-            tools:text="Artist name" />
-    </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/home_recent_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#FFF5F0"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Track title" />
+
+                <TextView
+                    android:id="@+id/home_recent_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#D9FFF5F0"
+                    android:textSize="12sp"
+                    tools:text="Artist name" />
+            </LinearLayout>
+        </eightbitlab.com.blurview.BlurView>
+    </FrameLayout>
 </com.google.android.material.card.MaterialCardView>
