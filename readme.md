@@ -75,7 +75,7 @@ Release builds need signing keys supplied through `package.properties` (`NOVA_RE
 | `misc/` | Extra modules: ALAC decoder and audio effect helpers |
 | `baselineprofile/` | Baseline profile generation for startup performance |
 | `media3/` | Media3 fork, included as a submodule |
-| `fastlane/` | Store metadata and release lanes (inherited from Gramophone) |
+| `fastlane/` | Store metadata inherited from Gramophone (not used by the build) |
 
 The application ID is `com.nova.novamusic`. The Kotlin source packages still use the upstream `org.akanework.gramophone` namespace.
 
@@ -83,10 +83,6 @@ The application ID is `com.nova.novamusic`. The Kotlin source packages still use
 
 - No prebuilt releases yet; you need to build from source.
 - The `media3` submodule points to a third-party fork ([nift4/media](https://github.com/nift4/media)). If that repository changes or disappears, builds may break.
-
-## Contributing
-
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Credits
 
