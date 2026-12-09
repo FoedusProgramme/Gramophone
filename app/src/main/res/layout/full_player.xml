@@ -75,15 +75,16 @@
         android:id="@+id/album_cover_frame"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="24dp"
+        android:layout_marginHorizontal="28dp"
         android:layout_marginTop="16dp"
         app:cardBackgroundColor="@android:color/transparent"
-        app:cardCornerRadius="22dp"
+        app:cardCornerRadius="28dp"
         app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/slide_down"
-        app:strokeWidth="0dp">
+        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeWidth="1dp">
 
         <org.akanework.gramophone.ui.components.TransformableImageView
             android:id="@+id/full_sheet_cover"
@@ -131,8 +132,8 @@
                 android:fontFamily="sans-serif"
                 android:gravity="center"
                 android:scrollbars="none"
-                android:textColor="?colorPrimary"
-                android:textSize="24sp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="26sp"
                 app:textFontWeight="500"
                 tools:text="Artifiction" />
 
@@ -144,8 +145,8 @@
                 android:fontFamily="sans-serif"
                 android:gravity="center"
                 android:scrollbars="none"
-                android:textColor="?colorSecondary"
-                android:textSize="19sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="16sp"
                 app:textFontWeight="500"
                 tools:text="Artifiction" />
 
@@ -263,8 +264,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sheet_mid_button"
-            android:layout_width="90dp"
-            android:layout_height="90dp"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="18dp"
             android:background="@drawable/bg_play_anim"
@@ -287,8 +288,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sheet_previous_song"
-            android:layout_width="90dp"
-            android:layout_height="90dp"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
             android:layout_gravity="center"
             android:layout_marginEnd="8dp"
             android:layout_toStartOf="@id/sheet_mid_button"

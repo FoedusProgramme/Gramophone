@@ -18,13 +18,17 @@
 package org.akanework.gramophone.ui.components
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -58,6 +62,8 @@ class PreviewBottomSheet(
     private val bottomSheetPreviewSubtitle: TextView
     private val bottomSheetPreviewControllerButton: MaterialButton
     private val bottomSheetPreviewNextButton: MaterialButton
+    private val bottomSheetPreviewProgress: ProgressBar
+    private val progressHandler = Handler(Looper.getMainLooper())
 
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) :
             this(context, attrs, defStyleAttr, 0)
@@ -71,6 +77,7 @@ class PreviewBottomSheet(
         bottomSheetPreviewCover = findViewById(R.id.preview_album_cover)
         bottomSheetPreviewControllerButton = findViewById(R.id.preview_control)
         bottomSheetPreviewNextButton = findViewById(R.id.preview_next)
+        bottomSheetPreviewProgress = findViewById(R.id.preview_progress)
 
         bottomSheetPreviewControllerButton.setOnClickListener {
             ViewCompat.performHapticFeedback(it, HapticFeedbackConstantsCompat.CONTEXT_CLICK)
@@ -91,11 +98,65 @@ class PreviewBottomSheet(
         }
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updateProgress()
+        scheduleProgressUpdate()
+    }
+
+    override fun onDetachedFromWindow() {
+        progressHandler.removeCallbacks(progressUpdateRunnable)
+        super.onDetachedFromWindow()
+    }
+
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         onPlaybackStateChanged(instance?.playbackState ?: Player.STATE_IDLE)
     }
 
+    override fun onPositionDiscontinuity(
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int
+    ) {
+        updateProgress()
+    }
+
+    private val progressUpdateRunnable = object : Runnable {
+        override fun run() {
+            if (!isAttachedToWindow) return
+            updateProgress()
+            if (instance?.isPlaying == true) {
+                progressHandler.postDelayed(this, 500L)
+            }
+        }
+    }
+
+    private fun scheduleProgressUpdate() {
+        progressHandler.removeCallbacks(progressUpdateRunnable)
+        if (isAttachedToWindow && instance?.isPlaying == true) {
+            progressHandler.post(progressUpdateRunnable)
+        }
+    }
+
+    private fun updateProgress() {
+        val player = instance
+        val duration = player?.contentDuration
+            ?.takeIf { it != C.TIME_UNSET && it > 0L }
+            ?: player?.currentMediaItem?.mediaMetadata?.durationMs
+                ?.takeIf { it != C.TIME_UNSET && it > 0L }
+        val position = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+        bottomSheetPreviewProgress.progress = if (duration != null) {
+            ((position.toDouble() / duration.toDouble()) * bottomSheetPreviewProgress.max)
+                .toInt()
+                .coerceIn(0, bottomSheetPreviewProgress.max)
+        } else {
+            0
+        }
+    }
+
     override fun onPlaybackStateChanged(playbackState: Int) {
+        updateProgress()
+        scheduleProgressUpdate()
         if (playbackState == Player.STATE_BUFFERING) return
         val myTag = bottomSheetPreviewControllerButton.getTag(R.id.play_next) as Int?
         if (instance?.isPlaying == true && myTag != 1) {
@@ -115,6 +176,7 @@ class PreviewBottomSheet(
         mediaItem: MediaItem?,
         reason: @Player.MediaItemTransitionReason Int
     ) {
+        updateProgress()
         if ((instance?.mediaItemCount ?: 0) > 0) {
             bottomSheetPreviewCover.dispose()
             bottomSheetPreviewCover.loadNoPlaceholder(mediaItem?.mediaMetadata?.artworkUri) {
