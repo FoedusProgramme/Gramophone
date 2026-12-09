@@ -20,7 +20,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/colorPrimary"
+            app:cardBackgroundColor="#0F172A"
             app:cardCornerRadius="28dp"
             app:cardElevation="0dp">
 
@@ -35,7 +35,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/home_eyebrow"
                     android:textAllCaps="true"
-                    android:textColor="?attr/colorOnPrimary"
+                    android:textColor="#FF5A36"
                     android:textSize="12sp"
                     android:letterSpacing="0.12" />
 
@@ -44,8 +44,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:text="@string/home_headline"
-                    android:textColor="?attr/colorOnPrimary"
-                    android:textSize="28sp"
+                    android:textColor="#FFF5F0"
+                    android:textSize="30sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -53,8 +53,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/home_subtitle"
-                    android:textColor="?attr/colorOnPrimary"
-                    android:alpha="0.88"
+                    android:textColor="#FFF5F0"
+                    android:alpha="0.82"
                     android:textSize="14sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -63,11 +63,11 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="20dp"
                     android:text="@string/home_browse_music"
-                    android:textColor="?attr/colorOnPrimary"
-                    app:backgroundTint="?attr/colorOnPrimary"
+                    android:textColor="#0F172A"
+                    app:backgroundTint="#FFF5F0"
                     app:cornerRadius="24dp"
                     app:icon="@drawable/ic_play_arrow"
-                    app:iconTint="?attr/colorPrimary" />
+                    app:iconTint="#FF5A36" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -160,7 +160,9 @@
                 android:focusable="true"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="0dp">
+                app:cardElevation="0dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
