@@ -75,7 +75,7 @@ class AboutSettingsFragment : BasePreferenceFragment() {
                 BuildConfig.VERSION_NAME
             val aboutTextView = rootView.findViewById<TextView>(R.id.about_text)!!
             aboutTextView.text = requireContext()
-                .getString(R.string.opensource_info, "© 2023-2026 AkaneTan, nift4 and contributors")
+                .getString(R.string.opensource_info, "© 2023-2026 AkaneTan, nift4 and contributors\nModified by Nova (2026)")
         } else if (preference.key == "contributors") {
             startActivity(ContributorsSettingsActivity::class.java)
         } else if (preference.key == "package_type") {
@@ -92,6 +92,7 @@ class AboutSettingsFragment : BasePreferenceFragment() {
                         Copyright (C) 2023-2024 AkaneTan
                         Copyright (C) 2023-2026 nift4
                         Copyright (C) 2024 The Gramophone authors
+                        Modifications Copyright (C) 2026 Nova
 
                         This program is free software: you can redistribute it and/or modify
                         it under the terms of the GNU General Public License as published by
