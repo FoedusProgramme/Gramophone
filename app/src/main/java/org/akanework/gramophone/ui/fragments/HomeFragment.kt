@@ -17,10 +17,13 @@
 
 package org.akanework.gramophone.ui.fragments
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -31,6 +34,8 @@ import coil3.request.ImageRequest
 import coil3.request.error
 import coil3.request.placeholder
 import com.google.android.material.card.MaterialCardView
+import eightbitlab.com.blurview.BlurTarget
+import eightbitlab.com.blurview.BlurView
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.akanework.gramophone.R
@@ -99,6 +104,21 @@ class HomeFragment : BaseFragment(null) {
                         false
                     ) as MaterialCardView
                     val artwork = card.findViewById<ImageView>(R.id.home_recent_artwork)
+                    val blurTarget = card.findViewById<BlurTarget>(R.id.home_recent_blur_target)
+                    val glassSurface = card.findViewById<BlurView>(R.id.home_recent_glass)
+                    val density = resources.displayMetrics.density
+                    glassSurface.background = GradientDrawable().apply {
+                        cornerRadius = 14f * density
+                        setColor(Color.TRANSPARENT)
+                        setStroke(
+                            (density).toInt().coerceAtLeast(1),
+                            Color.argb(90, 255, 245, 240)
+                        )
+                    }
+                    glassSurface.outlineProvider = ViewOutlineProvider.BACKGROUND
+                    glassSurface.clipToOutline = true
+                    glassSurface.setupWith(blurTarget).setBlurRadius(18f)
+
                     val title = card.findViewById<TextView>(R.id.home_recent_title)
                     val artist = card.findViewById<TextView>(R.id.home_recent_artist)
 
