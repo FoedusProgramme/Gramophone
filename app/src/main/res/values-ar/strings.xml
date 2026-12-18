@@ -306,7 +306,7 @@
     <string name="whitelist_and_blacklist">إذا لم يتم تحديد أي مجلدات في القائمة البيضاء، فسيتم السماح لجميع المجلدات.\n\nيتم تطبيق القائمة البيضاء والقائمة السوداء معًا، مع إعطاء الأولوية للقائمة السوداء. على سبيل المثال، يمكنك السماح بوجود مجلد في القائمة البيضاء مع استبعاد أحد مجلداته الفرعية في القائمة السوداء.</string>
     <string name="settings_replaygain_boost">التعزيز</string>
     <string name="sort_by_album_year">سنة الألبوم</string>
-    <string name="settings_replaygain_boost_desc" formatted="false">"سيؤدي \"التعزيز\" إلى إخراج كل من ReplayGain والموسيقى الأخرى بمستوى صوت أعلى مما هو محدد في جهازك. (إذا تم ضبط مستوى صوت جهازك بالقرب من ١٠٠٪، فلن يؤدي تعزيز الصوت إلى زيادة مستوى الصوت). مع التعزيز، يمكنك الاستمتاع بالموسيقى التي تتمتع بصوت عالٍ مماثل للتطبيقات الأخرى، مثل الألعاب. يرجى ملاحظة أن هذه الميزة تجريبية وقد تتداخل مع تطبيقات المعادل الخارجية. لا يعمل التعزيز مع سماعات الرأس التي تعمل بالبلوتوث. في حالة وجود أي مشاكل متعلقة بحجم الصوت، يرجى تعطيل التعزيز عن طريق تعيينها إلى ٠ dB. "</string>
+    <string name="settings_replaygain_boost_desc" formatted="false">"سيؤدي \"التعزيز\" إلى إخراج كل من توحيد مستوى الصوت والموسيقى الأخرى بمستوى صوت أعلى مما هو محدد في جهازك. (إذا تم ضبط مستوى صوت جهازك بالقرب من ١٠٠٪، فلن يؤدي تعزيز الصوت إلى زيادة مستوى الصوت). مع التعزيز، يمكنك الاستمتاع بالموسيقى التي تتمتع بصوت عالٍ مماثل للتطبيقات الأخرى، مثل الألعاب. يرجى ملاحظة أن هذه الميزة تجريبية وقد تتداخل مع تطبيقات المعادل الخارجية. لا يعمل التعزيز مع سماعات الرأس التي تعمل بالبلوتوث. في حالة وجود أي مشاكل متعلقة بحجم الصوت، يرجى تعطيل التعزيز عن طريق تعيينها إلى ٠ ديسيبل. "</string>
     <string name="scroll_to_playing">اسحب لتشغيل أغنية</string>
     <string name="settings_telegram">تيليجرام</string>
     <string name="disabled">معطل</string>
@@ -342,11 +342,11 @@
     <string name="settings_stop_on_dismiss_summary">إيقاف تشغيل الأغنية عند استبعاد التطبيق من قائمة التطبيقات الحديثة</string>
     <string name="compact_grid">عرضُ شَبَكِيّ (مضغوط)</string>
     <string name="forbidden_symbol_error">حرف غير صالح في الاسم</string>
-    <string name="settings_replaygain_drc_desc">استخدم \"ضغط النطاق الديناميكي\" كحماية لل clipping (موصى به). في حالة التعطيل، سيتم تقليل الصوت بدلاً من ذلك (لن يكون الصوت على نفس المستوى، مما يدمر تأثير التطبيع).</string>
+    <string name="settings_replaygain_drc_desc">استخدم \"ضغط النطاق الديناميكي\" كحماية للاقتصاص (موصى به). في حالة التعطيل، سيتم تقليل الصوت بدلاً من ذلك (لن يكون الصوت على نفس المستوى، مما يدمر تأثير التطبيع).</string>
     <string name="track_gain">جميع المقاطع الموسيقية بصوت عالٍ</string>
     <string name="settings_replaygain_drc">تفعيل DRC</string>
     <string name="settings_replaygain_mode">الوضع</string>
-    <string name="settings_replaygain_no_rg_amp_desc">خفض مستوى الصوت للأغاني الصاخبة التي لا تحتوي على علامات ReplayGain</string>
+    <string name="settings_replaygain_no_rg_amp_desc">خفض مستوى الصوت للأغاني الصاخبة التي لا تحتوي على علامات توحيد مستوى الصوت (ReplayGain)</string>
     <string name="settings_replaygain_mode_desc">يحافظ \"الذكي\" تلقائيًا على ديناميكيات الألبوم فقط عند تشغيل أغاني من ألبوم على التوالي.</string>
     <string name="duration_queue">%s متبقي، %s إجمالي</string>
     <string name="settings_audio_offload">إلغاء تحميل الصوت (يُحفظ البطّارية)</string>
@@ -425,7 +425,7 @@
     <string name="settings_cookie_info">غلاف بسكويت</string>
     <string name="settings_pure_dark_summary">سمة تكون فيها جميع الأسطح في التطبيق سوداء نقية (قد يتسبب ذلك في ظهور تطبيع أسود على شاشات OLED)</string>
     <string name="settings_pure_dark">أسود نقي في السمة الداكنة</string>
-    <string name="settings_replaygain_preamp_desc">زيادة أو خفض مستوى صوت الأغاني باستخدام علامات ReplayGain. قد تتسبب القيم الأعلى في فقدان الديناميكيات بسبب منع الـclipping.</string>
+    <string name="settings_replaygain_preamp_desc">زيادة أو خفض مستوى صوت الأغاني باستخدام علامات توحيد مستوى الصوت (ReplayGain). قد تتسبب القيم الأعلى في فقدان الديناميكيات بسبب منع الاقتصاص.</string>
     <string name="unfavorite">إلغاء المفضلة</string>
     <string name="edit_mode">الدخول إلى وضع التعديل</string>
     <string name="spk_channel_out_5point1">٥.١</string>
@@ -512,4 +512,30 @@
     <string name="spk_encoding_mpegh_sub_lc_l4">MPEG-H منخفض التعقيد L4</string>
     <string name="contributors_lambada10">توفير عينات كلمات و SongSync</string>
     <string name="spk_encoding_pcm_20bit">20-bit PCM</string>
+    <string name="spk_channel_out_surround">صوت محيطي (4.0)</string>
+    <string name="spk_channel_out_7point1_surround">صوت محيطي (7.1)</string>
+    <string name="spk_encoding_pcm_16bit_big_endian">16-bit PCM (ترتيب البايت الكبير)</string>
+    <string name="spk_encoding_pcm_24bit_big_endian">24-bit PCM (ترتيب البايت الكبير)</string>
+    <string name="spk_encoding_pcm_32bit_big_endian">32-bit (عدد صحيح) PCM (ترتيب البايت الكبير)</string>
+    <string name="spk_encoding_pcm_float">32-bit (عائم) PCM</string>
+    <string name="device_type_dock">قاعدة إرساء</string>
+    <string name="device_type_dock_digital">قاعدة إرساء رقمية</string>
+    <string name="device_type_dock_analog">قاعدة إرساء تناظرية</string>
+    <string name="mix_port_flag_bit_perfect">مطابق Bit</string>
+    <string name="mix_port_flag_spatializer">مُؤثِّر الصوت المكاني</string>
+    <string name="mix_port_flag_gapless_offload">تفريغ دون فواصل</string>
+    <string name="mix_port_flag_incall_music">موسيقى في مكالمة</string>
+    <string name="mix_port_flag_hw_av_sync">مزامنة صوت/صورة العتاد</string>
+    <string name="mix_port_flag_non_blocking">غير حاجب</string>
+    <string name="mix_port_flag_compress_offload">التفريغ المضغوظ</string>
+    <string name="mix_port_flag_deep_buffer">مخزن مؤقت عميق</string>
+    <string name="mix_port_flag_primary">مخرج أساسي</string>
+    <string name="spk_encoding_vorbis">Vorbis</string>
+    <string name="spk_encoding_dts_hd_ma">DTS-HD Master Audio</string>
+    <string name="spk_encoding_pcm_16bit_offload">16-bit PCM تفريغ</string>
+    <string name="spk_encoding_pcm_24bit_offload">24-bit (8.24) PCM تفريغ</string>
+    <string name="settings_translation_auto_word">التحريك التلقائي للترجمات</string>
+    <string name="spk_encoding_pcm_20bit_big_endian">20-bit PCM (ترتيب البايت الكبير)</string>
+    <string name="settings_replaygain">توحيد مستوى الصوت</string>
+    <string name="d_db">%d ديسيبل</string>
 </resources>
