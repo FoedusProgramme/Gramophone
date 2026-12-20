@@ -1,0 +1,4 @@
+- Ny utformning av filspelaren
+- Håll skärmen tänd när sångtexter visas
+- Stöd för SD-kort på fliken Filsystem
+- Felrättningar

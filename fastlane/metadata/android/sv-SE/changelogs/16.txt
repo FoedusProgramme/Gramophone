@@ -1,0 +1,3 @@
+- Rättat några fel vid omordning av flikar
+- Rättat stödet för equalizer
+- Rättat några problem med hjälpmedel (hör gärna av dig om det finns fler!)

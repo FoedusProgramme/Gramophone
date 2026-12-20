@@ -1,0 +1,8 @@
+- Visa bithastighet i detaljdialogen
+- Experimentellt: ny tolk för ordsynkroniserad LRC och TTML samt SRT (gränssnitt kommer snart)
+- Ljudformatsinformation i vyn Spelas nu
+- Automatisk uppdatering av biblioteket
+- ”Öppna i Gramophone” från filspelaren
+- Widget för sångtexter
+- Förbättrad sortering
+- Många felrättningar

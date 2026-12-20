@@ -1,0 +1,10 @@
+- Redigering av spellistor
+- Favoritlåtar
+- Nytt gränssnitt för sångtexter med ordsynkronisering (tolkar även ID3 SYLT-texter)
+- Stöd för ReplayGain 2.0
+- Helt mörkt tema
+- Mappbaserad tillåtelselista
+- ALAC-avkodare
+- Uppspelningshastighet
+- Ny utformning av kön och insomningstimern
+- Rätta många krascher och fel
