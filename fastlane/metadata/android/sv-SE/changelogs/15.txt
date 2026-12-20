@@ -1,0 +1,2 @@
+- Tillåt omordning och döljning av flikar
+- Rättat flera krascher

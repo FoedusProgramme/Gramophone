@@ -1,0 +1,3 @@
+- Lade till sångtexter i statusfältet för MeiZu-enheter, vissa anpassade ROM och Lyric Getter Xposed (tack till @ghhccghk)
+- Rättat flera fel och krascher
+- Uppdaterade översättningarna som vanligt (tack till våra flitiga översättare!)

@@ -1,0 +1,8 @@
+- Låt uppdateringsknappen uppdatera MediaStore
+- Ta bort begränsningar för ljudsamplingsformat
+- Förbättra dialogen för ljudförhandsvisning
+- Pausa uppdateringen när appen körs i bakgrunden för att spara batteri
+- Förhindra att appen slutar svara
+- Rätta sidan för albumartister
+- Rättat några minnesläckor
+- Rätta många krascher och fel
