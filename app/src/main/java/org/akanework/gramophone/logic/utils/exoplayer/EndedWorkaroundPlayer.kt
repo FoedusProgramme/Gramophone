@@ -108,7 +108,8 @@ class EndedWorkaroundPlayer(
     override fun getState(): State {
         var superState = super.state
         if (superState.currentMetadata.artworkUri != null &&
-            superState.currentMetadata.hdArtworkUri != null
+            superState.currentMetadata.hdArtworkUri != null &&
+            Build.VERSION.SDK_INT != 37 /* TODO: issue #1090, systemui crash for rare colorspace, workaround by using lower quality but should be skipped if color space is OK*/
         ) {
             superState = superState.buildUpon()
                 .setPlaylist(
