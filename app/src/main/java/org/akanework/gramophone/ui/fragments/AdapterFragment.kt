@@ -94,6 +94,11 @@ class AdapterFragment : BaseFragment(null) {
         super.onDestroyView()
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        (adapter as? DetailedFolderAdapter)?.onFragmentViewCreated()
+    }
+
     fun onTabReselected() {
         adapter.onTabReselected()
     }

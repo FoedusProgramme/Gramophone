@@ -27,6 +27,9 @@ import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -207,6 +210,7 @@ class DetailedFolderAdapter(
         )
     }
     private var recyclerView: MyRecyclerView? = null
+    private var backCallback: OnBackPressedCallback? = null
 
     init {
         decorAdapter.jumpDownPos =
@@ -281,6 +285,151 @@ class DetailedFolderAdapter(
         }
     }
 
+    fun onFragmentViewCreated() {
+        registerBackCallback()
+    }
+
+    private fun registerBackCallback() {
+        if (backCallback != null) return
+        val viewLifecycleOwner = fragment.viewLifecycleOwner
+        val callback = object : OnBackPressedCallback(
+            viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        ) {
+            private var backProgress = 0f
+            private var committed = false
+
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                backProgress = 0f
+                committed = false
+            }
+
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                if (!isBackHandlerActive()) return
+                val rv = recyclerView ?: return
+                val width = rv.width.toFloat()
+                if (width <= 0f) return
+                backProgress = backEvent.progress
+
+                rv.translationX = backProgress * width * 0.3f
+                rv.alpha = 1f - backProgress * 0.3f
+            }
+
+            override fun handleOnBackCancelled() {
+                recyclerView?.animate()
+                    ?.translationX(0f)
+                    ?.alpha(1f)
+                    ?.setDuration(150)
+                    ?.start()
+            }
+
+            override fun handleOnBackPressed() {
+                if (!isBackHandlerActive()) {
+                    committed = false
+                    dispatchBackToNextCallback()
+                    return
+                }
+                if (committed) return
+                committed = true
+                recyclerView.let {
+                    if (it == null) {
+                        if (fileNodePath.value.isNullOrEmpty()) {
+                            dispatchBackToNextCallback()
+                        } else {
+                            enter(null)
+                        }
+                        committed = false
+                        return@let
+                    }
+                    if (!fileNodePath.value.isNullOrEmpty()) {
+                        val width = it.width.toFloat()
+                        val remainingFraction = 1f - backProgress
+                        val duration = (150 * remainingFraction).toLong().coerceAtLeast(50)
+
+                        it.animate()
+                            .translationX(width * 0.3f)
+                            .alpha(0f)
+                            .setDuration(duration)
+                            .withEndAction {
+                                it.translationX = 0f
+                                it.alpha = 0f
+
+                                it.itemAnimator = null
+                                val i = AtomicInteger(2)
+                                val next = {
+                                    committed = false
+                                    it.alpha = 1f
+                                    it.itemAnimator = DefaultItemAnimator()
+                                    it.startAnimation(
+                                        AnimationUtils.loadAnimation(
+                                            it.context,
+                                            R.anim.slide_in_left
+                                        )
+                                    )
+                                }
+                                songAdapter.onFullyDrawnListener = {
+                                    if (i.decrementAndGet() == 0) next()
+                                }
+                                folderAdapter.onFullyDrawnListener = {
+                                    if (i.decrementAndGet() == 0) next()
+                                }
+                                val currentPath = fileNodePath.replayCache.firstOrNull()
+                                if (currentPath == null) {
+                                    committed = false
+                                    return@withEndAction
+                                }
+                                fileNodePath.emitOrDie(currentPath.subList(0, currentPath.size - 1))
+                            }
+                            .start()
+                    } else {
+                        it.animate()
+                            .translationX(0f)
+                            .alpha(1f)
+                            .setDuration(150)
+                            .withEndAction {
+                                dispatchBackToNextCallback()
+                                committed = false
+                            }
+                            .start()
+                    }
+                }
+            }
+
+            private fun dispatchBackToNextCallback() {
+                isEnabled = false
+                try {
+                    fragment.requireActivity().onBackPressedDispatcher.onBackPressed()
+                } finally {
+                    isEnabled = viewLifecycleOwner.lifecycle.currentState
+                        .isAtLeast(Lifecycle.State.RESUMED)
+                }
+            }
+        }
+        backCallback = callback
+        fragment.requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            callback
+        )
+        viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
+                callback.isEnabled = true
+            }
+
+            override fun onPause(owner: LifecycleOwner) {
+                callback.isEnabled = false
+            }
+        })
+    }
+
+    private fun isBackHandlerActive(): Boolean {
+        if (!fragment.isResumed) return false
+        var current: Fragment? = fragment
+        while (current != null) {
+            if (current.isHidden) return false
+            current = current.parentFragment
+        }
+        return true
+    }
+
     override fun sort(type: Sorter.Type) {
         sortType.value = type
     }
@@ -346,95 +495,6 @@ class DetailedFolderAdapter(
             })
             it.startAnimation(animation)
         }
-        fragment.requireActivity().onBackPressedDispatcher.addCallback(
-            fragment.viewLifecycleOwner,
-            object : OnBackPressedCallback(true) {
-
-                private var backProgress = 0f
-                private var committed = false
-
-                override fun handleOnBackStarted(backEvent: BackEventCompat) {
-                    backProgress = 0f
-                    committed = false
-                }
-
-                override fun handleOnBackProgressed(backEvent: BackEventCompat) {
-                    val rv = recyclerView ?: return
-                    val width = rv.width.toFloat()
-                    if (width <= 0f) return
-                    backProgress = backEvent.progress
-
-                    val direction = 1f
-                    rv.translationX = direction * backProgress * width * 0.3f
-                    rv.alpha = 1f - backProgress * 0.3f
-                }
-
-                override fun handleOnBackCancelled() {
-                    recyclerView?.animate()
-                        ?.translationX(0f)
-                        ?.alpha(1f)
-                        ?.setDuration(150)
-                        ?.start()
-                }
-
-                override fun handleOnBackPressed() {
-                    if (committed) return
-                    committed = true
-                    recyclerView.let {
-                        if (it == null) {
-                            doUpdate()
-                            return@let
-                        }
-                        if (!fileNodePath.value.isNullOrEmpty()) {
-                            val width = it.width.toFloat()
-                            val remainingFraction = 1f - backProgress
-                            val duration = (150 * remainingFraction).toLong().coerceAtLeast(50)
-
-                            it.animate()
-                                .translationX(width * 0.3f)
-                                .alpha(0f)
-                                .setDuration(duration)
-                                .withEndAction {
-                                    it.translationX = 0f
-                                    it.alpha = 0f
-
-                                    it.itemAnimator = null
-                                    val i = AtomicInteger(2)
-                                    val next = {
-                                        it.alpha = 1f
-                                        it.itemAnimator = DefaultItemAnimator()
-                                        it.startAnimation(
-                                            AnimationUtils.loadAnimation(
-                                                it.context,
-                                                R.anim.slide_in_left
-                                            )
-                                        )
-                                    }
-                                    songAdapter.onFullyDrawnListener = {
-                                        if (i.decrementAndGet() == 0) next()
-                                    }
-                                    folderAdapter.onFullyDrawnListener = {
-                                        if (i.decrementAndGet() == 0) next()
-                                    }
-                                    val currentPath = fileNodePath.replayCache.firstOrNull() ?: return@withEndAction
-                                    fileNodePath.emitOrDie(currentPath.subList(0, currentPath.size - 1))
-                                }
-                                .start()
-                        } else {
-                            it.animate()
-                                .translationX(0f)
-                                .alpha(1f)
-                                .setDuration(150)
-                                .withEndAction {
-                                    isEnabled = false
-                                    fragment.requireActivity().onBackPressedDispatcher.onBackPressed()
-                                }
-                                .start()
-                        }
-                    }
-                }
-            }
-        )
     }
 
     override fun getPopupText(view: View, position: Int): CharSequence {
