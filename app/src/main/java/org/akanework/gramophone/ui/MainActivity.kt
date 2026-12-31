@@ -44,6 +44,8 @@ import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -106,6 +108,45 @@ import uk.akane.libphonograph.manipulator.PlaylistSerializer.Entry
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
+internal class ExitConfirmationCallback(
+    private val dispatcher: OnBackPressedDispatcher,
+    private val isTopLevel: () -> Boolean,
+    private val showPrompt: () -> Unit,
+    private val elapsedRealtime: () -> Long = android.os.SystemClock::elapsedRealtime,
+) : OnBackPressedCallback(true) {
+    private var lastBackPress: Long? = null
+
+    override fun handleOnBackPressed() {
+        if (!isTopLevel()) {
+            reset()
+            dispatchBack()
+            return
+        }
+        val now = elapsedRealtime()
+        val previous = lastBackPress
+        if (previous != null && now - previous < 2000) {
+            reset()
+            dispatchBack()
+        } else {
+            lastBackPress = now
+            showPrompt()
+        }
+    }
+
+    private fun dispatchBack() {
+        isEnabled = false
+        try {
+            dispatcher.onBackPressed()
+        } finally {
+            isEnabled = true
+        }
+    }
+
+    fun reset() {
+        lastBackPress = null
+    }
+}
+
 /**
  * MainActivity:
  *   Core of gramophone, one and the only activity
@@ -140,6 +181,16 @@ class MainActivity : BaseActivity() {
     private var pendingPlaylistRequest: Bundle? = null
     private var pendingDeleteRequest: Bundle? = null
     private var pendingMarkIsFavoriteRequest: Bundle? = null
+
+    private val exitConfirmationCallback = ExitConfirmationCallback(
+        onBackPressedDispatcher,
+        { supportFragmentManager.backStackEntryCount == 0 },
+        { Toast.makeText(this, R.string.press_back_again, Toast.LENGTH_SHORT).show() }
+    )
+
+    init {
+        onBackPressedDispatcher.addCallback(this, exitConfirmationCallback)
+    }
 
     fun updateLibrary(smartScanFirst: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
                       then: (() -> Unit)? = null) {
@@ -823,6 +874,11 @@ class MainActivity : BaseActivity() {
             hide(supportFragmentManager.fragments.last())
             add(R.id.container, frag.apply { args?.let { arguments = Bundle().apply(it) } })
         }
+    }
+
+    override fun onStop() {
+        exitConfirmationCallback.reset()
+        super.onStop()
     }
 
     override fun onDestroy() {
