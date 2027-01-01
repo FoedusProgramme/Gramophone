@@ -182,6 +182,12 @@
     <string name="opensource_info">Open-sourced under GPL-3.0\nCopyright %s</string>
     <!-- The name of the playlist used for showing every song where the heart was clicked -->
     <string name="playlist_favourite">Favourites</string>
+    <string name="playlist_play_stats">Last played: %1$s • %2$s</string>
+    <string name="playlist_never_played">Never</string>
+    <plurals name="playlist_play_count">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
     <!-- Shows a list of contributors' nicknames like "someDeveloperA, someDeveloperB,
     someDeveloperC (click for more!)" and clicking opens credits screen -->
     <string name="settings_contributors_click">%s (click for more!)</string>

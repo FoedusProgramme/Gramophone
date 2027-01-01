@@ -19,9 +19,11 @@ package org.akanework.gramophone.ui.fragments
 
 import android.net.Uri
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
 import com.google.android.material.appbar.AppBarLayout
@@ -31,6 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
@@ -59,6 +62,8 @@ class GeneralSubFragment : BaseFragment(true) {
     companion object {
         private const val TAG = "GeneralSubFragment"
     }
+
+    private var playlistUriForStats: Flow<Uri?>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -184,6 +189,7 @@ class GeneralSubFragment : BaseFragment(true) {
                 isSubFragment = itemType,
                 playlistUri = playlistUri
             )
+        playlistUriForStats = playlistUri
 
         recyclerView.enableEdgeToEdgePaddingListener()
         recyclerView.setAppBar(appBarLayout)
@@ -197,5 +203,58 @@ class GeneralSubFragment : BaseFragment(true) {
         }
 
         return rootView
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val playlistUris = playlistUriForStats ?: return
+        val statsView = view.findViewById<TextView>(R.id.playlistPlayStats)
+        val collapsingToolbarLayout =
+            view.findViewById<CollapsingToolbarLayout>(R.id.collapsingtoolbar)
+        val context = requireContext()
+        val titleMarginBottom = resources.getDimensionPixelSize(
+            R.dimen.playlist_stats_expanded_title_margin_bottom
+        )
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            playlistUris.collectLatest { playlistUri ->
+                if (playlistUri == null) {
+                    statsView.visibility = View.GONE
+                    collapsingToolbarLayout.setExpandedTitleMarginBottom(0)
+                } else {
+                    statsView.visibility = View.VISIBLE
+                    collapsingToolbarLayout.setExpandedTitleMarginBottom(titleMarginBottom)
+                    PlaylistPlayTracker.observeStats(context, playlistUri).collectLatest { stats ->
+                        val lastPlayed = if (stats.lastPlayedTimestamp == 0L) {
+                            context.getString(R.string.playlist_never_played)
+                        } else {
+                            DateUtils.formatDateTime(
+                                context,
+                                stats.lastPlayedTimestamp,
+                                DateUtils.FORMAT_SHOW_DATE or
+                                    DateUtils.FORMAT_SHOW_TIME or
+                                    DateUtils.FORMAT_SHOW_YEAR
+                            )
+                        }
+                        val playCount = context.resources.getQuantityString(
+                            R.plurals.playlist_play_count,
+                            stats.totalPlays.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                            stats.totalPlays
+                        )
+                        statsView.text = context.getString(
+                            R.string.playlist_play_stats,
+                            lastPlayed,
+                            playCount
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        playlistUriForStats = null
+        super.onDestroyView()
     }
 }
