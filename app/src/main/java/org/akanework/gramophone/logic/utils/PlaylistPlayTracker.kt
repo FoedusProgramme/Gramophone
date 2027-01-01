@@ -59,6 +59,14 @@ object PlaylistPlayTracker {
         }
     }
 
+    fun clearAll(context: Context) {
+        synchronized(lock) {
+            preferences(context).edit {
+                clear()
+            }
+        }
+    }
+
     fun getPlayCount(context: Context, playlistUri: Uri): Long =
         preferences(context).getLong(PLAY_COUNT_PREFIX + playlistUri.toString(), 0L)
 

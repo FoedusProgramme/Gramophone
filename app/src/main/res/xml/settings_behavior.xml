@@ -80,6 +80,13 @@
             android:widgetLayout="@layout/preference_switch_widget"
             app:iconSpaceReserved="false" />
 
+        <Preference
+            android:key="reset_playlist_play_stats"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/settings_reset_playlist_play_stats_summary"
+            android:title="@string/settings_reset_playlist_play_stats"
+            app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

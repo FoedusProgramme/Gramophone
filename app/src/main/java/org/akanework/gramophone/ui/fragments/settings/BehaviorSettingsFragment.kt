@@ -24,10 +24,12 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.hasImagePermission
 import org.akanework.gramophone.logic.hasScopedStorageWithMediaTypes
 import org.akanework.gramophone.logic.utils.Flags
+import org.akanework.gramophone.logic.utils.PlaylistPlayTracker
 import org.akanework.gramophone.ui.fragments.BasePreferenceFragment
 import org.akanework.gramophone.ui.fragments.BaseSettingsActivity
 
@@ -57,6 +59,16 @@ class BehaviorSettingsFragment : BasePreferenceFragment() {
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         if (preference.key == "blacklist") {
             startActivity(BlacklistSettingsActivity::class.java)
+        } else if (preference.key == "reset_playlist_play_stats") {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.settings_reset_playlist_play_stats)
+                .setMessage(R.string.settings_reset_playlist_play_stats_confirmation)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.reset) { _, _ ->
+                    PlaylistPlayTracker.clearAll(requireContext())
+                }
+                .show()
+            return true
         }
         // Prior to Android 13, this changes a setting which changes MediaStoreUtils behaviour
         // Android 13 and later, this displays state of images permission granted/denied

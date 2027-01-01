@@ -130,6 +130,9 @@
     <string name="dialog_artist">Artist</string>
     <!-- Settings category about song filter, playing and other app behavior settings. Title -->
     <string name="settings_category_behavior">Behavior</string>
+    <string name="settings_reset_playlist_play_stats">Reset playlist play stats</string>
+    <string name="settings_reset_playlist_play_stats_summary">Delete all playlist play counts and last-played times</string>
+    <string name="settings_reset_playlist_play_stats_confirmation">This will permanently delete the play counts and last-played times for all playlists. This action cannot be undone.</string>
     <!-- Seconds slider in behavior settings to specify which length of songs is required to show up
     in the app, intended to filter out ringtones and other short audio files that aren't music. -->
     <string name="settings_mediastore_filter">Song minimum length (seconds)</string>
