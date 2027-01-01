@@ -17,6 +17,7 @@
 
 package org.akanework.gramophone.ui.fragments
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -37,6 +38,7 @@ import kotlinx.coroutines.withContext
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
 import org.akanework.gramophone.logic.ui.MyRecyclerView
+import org.akanework.gramophone.logic.utils.PlaylistPlayTracker
 import org.akanework.gramophone.logic.utils.flows.PauseManagingSharedFlow.Companion.sharePauseableIn
 import org.akanework.gramophone.logic.utils.flows.provideReplayCacheInvalidationManager
 import org.akanework.gramophone.ui.adapters.SongAdapter
@@ -65,6 +67,7 @@ class GeneralSubFragment : BaseFragment(true) {
     ): View? {
 
         lateinit var itemList: Flow<List<MediaItem>?>
+        var playlistUri: Flow<Uri?>? = null
 
         val rootView = inflater.inflate(R.layout.fragment_general_sub, container, false)
         val topAppBar = rootView.findViewById<MaterialToolbar>(R.id.topAppBar)
@@ -139,6 +142,7 @@ class GeneralSubFragment : BaseFragment(true) {
                     }
                 }
                 itemList = item.map { it?.songList }
+                playlistUri = item.map { PlaylistPlayTracker.mediaStoreUri(it?.id) }
                 rawOrderExposed = Sorter.Type.NaturalOrder
                 if (clazz == Playlist::class.java.name) {
                     topAppBar.inflateMenu(R.menu.playlist_subfragment_menu)
@@ -177,7 +181,8 @@ class GeneralSubFragment : BaseFragment(true) {
                 sharedTitle,
                 itemList,
                 rawOrderExposed = rawOrderExposed,
-                isSubFragment = itemType
+                isSubFragment = itemType,
+                playlistUri = playlistUri
             )
 
         recyclerView.enableEdgeToEdgePaddingListener()

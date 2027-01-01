@@ -72,7 +72,8 @@ class SongAdapter(
     allowDiffUtils: Boolean = false,
     rawOrderExposed: Sorter.Type? = if (isSubFragment == null) Sorter.Type.ByTitleAscending else null,
     val folder: Boolean = false,
-    fallbackContext: AppCompatActivity? = null
+    fallbackContext: AppCompatActivity? = null,
+    private val playlistUri: Flow<Uri?>? = null
 ) : BaseAdapter<MediaItem>
     (
     fragment,
@@ -99,6 +100,8 @@ class SongAdapter(
     fun getSongList() = list?.second ?: emptyList()
 
     fun getActivity() = mainActivity
+
+    fun getPlaylistUri(): Uri? = playlistUri?.let { runBlocking { it.first() } }
 
     private var showFileNames = false
     private var idToPosMap: HashMap<String, List<Int?>>? = null
@@ -227,7 +230,12 @@ class SongAdapter(
             // UX of Chinese players that open full player when clicking song, and we don't want
             // this UX to break if list is different for some reason.
             val currentItem = currentMediaItem
-            setMediaItemsSeamlessly(songList, position, title)
+            setMediaItemsSeamlessly(
+                songList,
+                position,
+                title,
+                playlistUri = getPlaylistUri()?.toString()
+            )
             prepare()
             play()
             if (currentItem?.mediaId == songList[position].mediaId && fragment !is SearchFragment) {

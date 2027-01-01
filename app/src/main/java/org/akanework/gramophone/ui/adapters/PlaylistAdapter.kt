@@ -48,7 +48,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.akanework.gramophone.R
+import org.akanework.gramophone.logic.addPlaylistToQueue
 import org.akanework.gramophone.logic.gramophoneApplication
+import org.akanework.gramophone.logic.utils.PlaylistPlayTracker
 import org.akanework.gramophone.ui.PlaylistPickerActivity
 import org.akanework.gramophone.ui.fragments.AdapterFragment
 import org.akanework.gramophone.ui.fragments.GeneralSubFragment
@@ -156,17 +158,26 @@ class PlaylistAdapter(
             when (it1.itemId) {
                 R.id.play_next -> {
                     val mediaController = mainActivity.getPlayer()
-                    mediaController?.addMediaItems(
-                        mediaController.currentMediaItemIndex + 1,
-                        item.songList,
-                    )
+                    val songList = item.songList
+                    if (mediaController != null && songList.isNotEmpty()) {
+                        mediaController.addPlaylistToQueue(
+                            songList,
+                            PlaylistPlayTracker.mediaStoreUri(item.id)?.toString(),
+                            playNext = true
+                        )
+                    }
                 }
 
                 R.id.add_to_queue -> {
                     val mediaController = mainActivity.getPlayer()
-                    mediaController?.addMediaItems(
-                        item.songList,
-                    )
+                    val songList = item.songList
+                    if (mediaController != null && songList.isNotEmpty()) {
+                        mediaController.addPlaylistToQueue(
+                            songList,
+                            PlaylistPlayTracker.mediaStoreUri(item.id)?.toString(),
+                            playNext = false
+                        )
+                    }
                 }
 
                 R.id.delete -> {

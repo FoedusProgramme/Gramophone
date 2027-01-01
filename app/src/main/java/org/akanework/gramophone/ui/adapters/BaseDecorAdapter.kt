@@ -209,6 +209,7 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
                         title = runBlocking { adapter.queueTitle!!.first() },
                         shuffleEnabled = false,
                         repeatMode = REPEAT_MODE_OFF,
+                        playlistUri = adapter.getPlaylistUri()?.toString(),
                     )
                     if (songList.isNotEmpty()) {
                         prepare()
@@ -242,6 +243,7 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
                         songList,
                         title = runBlocking { adapter.queueTitle!!.first() },
                         shuffleEnabled = true,
+                        playlistUri = adapter.getPlaylistUri()?.toString(),
                     )
                     if (songList.isNotEmpty()) {
                         prepare()

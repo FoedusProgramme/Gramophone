@@ -128,6 +128,7 @@ import org.akanework.gramophone.logic.utils.LrcUtils.LrcParserOptions
 import org.akanework.gramophone.logic.utils.LrcUtils.extractAndParseLyrics
 import org.akanework.gramophone.logic.utils.LrcUtils.loadAndParseLyricsFile
 import org.akanework.gramophone.logic.utils.MediaItemList
+import org.akanework.gramophone.logic.utils.PlaylistPlayTracker
 import org.akanework.gramophone.logic.utils.ReplayGainAudioProcessor
 import org.akanework.gramophone.logic.utils.ReplayGainUtil
 import org.akanework.gramophone.logic.utils.SemanticLyrics
@@ -182,6 +183,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         const val SERVICE_TIMER_CHANGED = "changed_timer"
         const val SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY = "set_media_items_seamlessly"
         const val SERVICE_SET_MEDIA_ITEMS_ATOMIC = "set_media_items_atomic"
+        const val SERVICE_ADD_PLAYLIST_TO_QUEUE = "add_playlist_to_queue"
 
         const val SERVICE_QB_GET_INACTIVE_LIST = "qb_get_inactive_list"
         const val SERVICE_QB_LOAD_QUEUE = "qb_load"
@@ -878,6 +880,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         availableSessionCommands.add(SessionCommand(SERVICE_GET_AUDIO_FORMAT, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_SET_MEDIA_ITEMS_ATOMIC, Bundle.EMPTY))
+        availableSessionCommands.add(SessionCommand(SERVICE_ADD_PLAYLIST_TO_QUEUE, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_QB_GET_INACTIVE_LIST, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_QB_GET_QUEUE_FOR_UI, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_QB_LOAD_QUEUE, Bundle.EMPTY))
@@ -1004,6 +1007,32 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         customCommand: SessionCommand,
         args: Bundle
     ): ListenableFuture<SessionResult> {
+        if (customCommand.customAction == SERVICE_ADD_PLAYLIST_TO_QUEUE) {
+            val items = MediaItemList.getList(customCommand.customExtras.getBinder("items")!!)
+            val playlistUri = customCommand.customExtras.getString("playlistUri")?.let { Uri.parse(it) }
+            val playNext = customCommand.customExtras.getBoolean("playNext")
+            val itemsFuture = Futures.transform(
+                onAddMediaItems(session, controller, items),
+                { resolvedItems ->
+                    if (resolvedItems.isNotEmpty()) {
+                        val player = endedWorkaroundPlayer!!
+                        if (playNext) {
+                            player.addMediaItems(player.currentMediaItemIndex + 1, resolvedItems)
+                        } else {
+                            player.addMediaItems(resolvedItems)
+                        }
+                        playlistUri?.let { recordPlaylistStarts(listOf(it)) }
+                    }
+                    SessionResult(SessionResult.RESULT_SUCCESS)
+                },
+                mainExecutor
+            )
+            session.addToCommandQueueThenFlush(controller) {
+                Futures.transform(itemsFuture, { null }, MoreExecutors.directExecutor())
+            }
+            return itemsFuture
+        }
+
         if (customCommand.customAction == SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY
             || customCommand.customAction == SERVICE_SET_MEDIA_ITEMS_ATOMIC) {
             val songList = MediaItemList.getList(
@@ -1011,6 +1040,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
             val position = customCommand.customExtras.getInt("position")
             val title = customCommand.customExtras.getString("title")!!
             val seamless = customCommand.customAction == SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY
+            val playlistUri = customCommand.customExtras.getString("playlistUri")?.let { Uri.parse(it) }
             val itemsFuture = Futures.transform(
                 onAddMediaItems(session, controller, songList),
                 { songList ->
@@ -1029,6 +1059,9 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
                             startPositionMs = C.TIME_UNSET, title, pinned = false, original = true,
                             newShuffleOrder = null, ended = false, repeatMode = repeatMode,
                             shuffleModeEnabled = shuffleModeEnabled, playbackParameters = null)
+                    }
+                    if (songList.isNotEmpty()) {
+                        recordPlaylistStarts(listOfNotNull(playlistUri))
                     }
                     SessionResult(SessionResult.RESULT_SUCCESS)
                 },
@@ -1079,6 +1112,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
                                 Bundle.EMPTY
                             )
                         }
+
                     }
                     if (duration > 0 || pauseOnEnd) {
                         prefs.edit {
@@ -1321,6 +1355,12 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
                     SessionResult(SessionError.ERROR_BAD_VALUE)
                 }
             })
+    }
+
+    private fun recordPlaylistStarts(playlistUris: Iterable<Uri>) {
+        playlistUris.forEach {
+            PlaylistPlayTracker.recordStarted(this, it)
+        }
     }
 
     override fun onPlayWhenReadyChanged(
@@ -1977,7 +2017,9 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         mediaItems: List<MediaItem>
     ): ListenableFuture<List<MediaItem>> = lifecycleScope.future(Dispatchers.Default) {
         val expanded = libraryTreeLoader.addMediaItems(mediaItems).await()
-        mapMediaItemsForFavorites(expanded.mediaItems)
+        val mapped = mapMediaItemsForFavorites(expanded.mediaItems)
+        recordPlaylistStarts(expanded.playlistUris)
+        mapped
     }
 
     override fun onSetMediaItems(
@@ -1989,6 +2031,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = lifecycleScope.future(Dispatchers.Default) {
         val expanded = libraryTreeLoader.addMediaItems(mediaItems).await()
         val mapped = mapMediaItemsForFavorites(expanded.mediaItems)
+        recordPlaylistStarts(expanded.playlistUris)
         MediaSession.MediaItemsWithStartPosition(mapped, expanded.startIndex ?: startIndex, startPositionMs)
     }
 }

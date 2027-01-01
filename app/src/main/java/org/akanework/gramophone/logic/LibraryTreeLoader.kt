@@ -2,6 +2,7 @@ package org.akanework.gramophone.logic
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.future
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.comparators.SupportComparator
+import org.akanework.gramophone.logic.utils.PlaylistPlayTracker
 import org.akanework.gramophone.ui.adapters.AlbumAdapter
 import org.akanework.gramophone.ui.adapters.ArtistAdapter
 import org.akanework.gramophone.ui.adapters.DateAdapter
@@ -45,7 +47,13 @@ class LibraryTreeLoader(
 
     data class ExpandedMediaItems(
         val mediaItems: List<MediaItem>,
-        val startIndex: Int? = null
+        val startIndex: Int? = null,
+        val playlistUris: List<Uri> = emptyList()
+    )
+
+    private data class ParentSongs(
+        val songs: List<MediaItem>,
+        val playlistUri: Uri? = null
     )
 
     // --- Helpers ---
@@ -125,7 +133,8 @@ class LibraryTreeLoader(
         }
     }
 
-    private suspend fun getSongsInParent(parentId: String): List<MediaItem> {
+    private suspend fun getSongsInParent(parentId: String): ParentSongs {
+        var playlistUri: Uri? = null
         val (songs, adapterType, naturalOrder) = when {
             parentId.startsWith("album_") -> {
                 val id = parentId.removePrefix("album_").toLongOrNull()
@@ -156,13 +165,14 @@ class LibraryTreeLoader(
                         else -> it.id?.toString() == idStr
                     }
                 }
+                playlistUri = PlaylistPlayTracker.mediaStoreUri(playlist?.id)
                 Triple(playlist?.songList ?: emptyList(), LibraryAdapterTypes.PLAYLIST_DYNAMIC, true)
             }
             else -> Triple(emptyList(), -1, false)
         }
-        if (adapterType == -1) return emptyList()
+        if (adapterType == -1) return ParentSongs(emptyList())
         val sorter = Sorter(SongAdapter.MediaItemHelper, null, if (naturalOrder) Sorter.Type.NaturalOrder else null)
-        return sortList(songs, adapterType, sorter)
+        return ParentSongs(sortList(songs, adapterType, sorter), playlistUri)
     }
 
     private fun <T> sortList(list: List<T>, adapterType: Int, sorter: Sorter<T>): List<T> {
@@ -214,7 +224,7 @@ class LibraryTreeLoader(
                         val folders = app.reader.shallowFolderFlow.first().folderList.values.toList()
                         folders.sortedWith(SupportComparator.createAlphanumericComparator(cnv = { it.folderName })).map { mapDomainItemToMediaItem(it)!! }
                     }
-                    else -> getSongsInParent(parentId)
+                    else -> getSongsInParent(parentId).songs
                 }
 
                 val finalPageSize = pageSize.coerceAtMost(200)
@@ -334,6 +344,7 @@ class LibraryTreeLoader(
     ): ListenableFuture<ExpandedMediaItems> = scope.future(Dispatchers.Default) {
         var startingIndex: Int? = null
         val resultList = mutableListOf<MediaItem>()
+        val playlistUris = mutableListOf<Uri>()
         var title: String? = null
 
         val mediaItems = listOf(mediaItems.first().let {
@@ -349,8 +360,9 @@ class LibraryTreeLoader(
             }
 
             val expanded = getSongsInParent(item.mediaId)
-            if (expanded.isNotEmpty()) {
-                resultList.addAll(expanded)
+            if (expanded.songs.isNotEmpty()) {
+                resultList.addAll(expanded.songs)
+                expanded.playlistUri?.let(playlistUris::add)
             } else if (item.mediaId != MediaItem.DEFAULT_MEDIA_ID) {
                 if (item.requestMetadata != MediaItem.RequestMetadata.EMPTY) {
                     val fullSongList = app.reader.songListFlow.first()
@@ -370,7 +382,7 @@ class LibraryTreeLoader(
                 throw UnsupportedOperationException("can't do anything with $item")
             }
         }
-        ExpandedMediaItems(queueWithTitle(resultList , title), startingIndex)
+        ExpandedMediaItems(queueWithTitle(resultList , title), startingIndex, playlistUris)
     }
 
 

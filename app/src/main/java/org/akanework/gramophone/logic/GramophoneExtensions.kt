@@ -87,6 +87,7 @@ import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVIC
 import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVICE_QB_REORDER
 import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVICE_QB_UNPIN_QUEUE
 import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVICE_QUERY_TIMER
+import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVICE_ADD_PLAYLIST_TO_QUEUE
 import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVICE_SET_MEDIA_ITEMS_ATOMIC
 import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY
 import org.akanework.gramophone.logic.GramophonePlaybackService.Companion.SERVICE_SET_TIMER
@@ -303,18 +304,35 @@ fun MediaController.setTimer(value: Int, waitUntilSongEnd: Boolean) {
     )
 }
 
-fun MediaController.setMediaItemsSeamlessly(items: List<MediaItem>, position: Int, title: String) {
+fun MediaController.addPlaylistToQueue(items: List<MediaItem>, playlistUri: String?, playNext: Boolean) {
+    sendCustomCommand(
+        SessionCommand(SERVICE_ADD_PLAYLIST_TO_QUEUE, Bundle.EMPTY).apply {
+            customExtras.putBinder("items", MediaItemList(items))
+            customExtras.putBoolean("playNext", playNext)
+            playlistUri?.let { customExtras.putString("playlistUri", it) }
+        }, Bundle.EMPTY
+    )
+}
+
+fun MediaController.setMediaItemsSeamlessly(
+    items: List<MediaItem>,
+    position: Int,
+    title: String,
+    playlistUri: String? = null
+) {
     sendCustomCommand(
         SessionCommand(SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY, Bundle.EMPTY).apply {
             customExtras.putBinder("items", MediaItemList(items))
             customExtras.putInt("position", position)
             customExtras.putString("title", title)
+            playlistUri?.let { customExtras.putString("playlistUri", it) }
         }, Bundle.EMPTY
     )
 }
 
 fun MediaController.setMediaItemsWithTitle(items: List<MediaItem>, position: Int = C.INDEX_UNSET, title: String,
-                                        shuffleEnabled: Boolean? = null, repeatMode: @Player.RepeatMode Int? = null) {
+                                        shuffleEnabled: Boolean? = null, repeatMode: @Player.RepeatMode Int? = null,
+                                        playlistUri: String? = null) {
     sendCustomCommand(
         SessionCommand(SERVICE_SET_MEDIA_ITEMS_ATOMIC, Bundle.EMPTY).apply {
             customExtras.putBinder("items", MediaItemList(items))
@@ -324,6 +342,7 @@ fun MediaController.setMediaItemsWithTitle(items: List<MediaItem>, position: Int
                 customExtras.putBoolean("shuffleEnabled", shuffleEnabled)
             if (repeatMode != null)
                 customExtras.putInt("repeatMode", repeatMode)
+            playlistUri?.let { customExtras.putString("playlistUri", it) }
         }, Bundle.EMPTY
     )
 }

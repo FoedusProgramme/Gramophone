@@ -7,10 +7,8 @@
     <cloud-backup>
         <exclude />
     </cloud-backup>
-    <!-- Playlists etc are stored in MediaStore, not in our data.
-         Only "last played" is currently in our application data.
-         When we later implement playback history or favourites,
-         we might want to revisit this. -->
+    <!-- Playlists are stored in MediaStore. Playback state and playlist play statistics are stored
+         in application data. -->
     <device-transfer>
         <exclude />
     </device-transfer>
