@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,7 @@ import org.akanework.gramophone.ui.components.compose.rememberIntPreference
 import org.akanework.gramophone.ui.components.player.LocalPlayerSheet
 import org.akanework.gramophone.ui.components.player.PlayerSheetController
 import org.akanework.gramophone.ui.components.player.PlayerSheetHost
+import org.akanework.gramophone.ui.components.player.SignalChainPane
 import org.akanework.gramophone.ui.player.BottomSheetPlayer
 import org.akanework.gramophone.ui.player.INSETS_3
 import org.akanework.gramophone.ui.player.MiniPlayerHeight
@@ -278,13 +280,33 @@ fun AppRoot(
     dialogs: AppDialogHostState,
     debug: Boolean,
 ) {
+    val signalChainVisible = playerSheet.signalChainVisible
+    Box(Modifier.fillMaxSize()) {
+        // Keep the player composed so dismissing the pane restores its exact state.
+        val underPane = if (signalChainVisible) {
+            Modifier.clearAndSetSemantics {}.drawWithContent {}
+        } else Modifier
+        AppRootContent(playerSheet, dialogs, debug, underPane)
+        if (signalChainVisible) {
+            SignalChainPane(playerSheet.playerState.audioFormat, playerSheet::closeSignalChain)
+        }
+    }
+}
+
+@Composable
+private fun AppRootContent(
+    playerSheet: PlayerSheetController,
+    dialogs: AppDialogHostState,
+    debug: Boolean,
+    modifier: Modifier,
+) {
     val navViewModel = koinActivityViewModel<NavViewModel>()
     val top = navViewModel.backStack.lastOrNull()
     LaunchedEffect(top) {
         top?.let { playerSheet.visible = it.wantsPlayer }
     }
     val playerBottomPadding = playerSheet.bottomPadding
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
         CompositionLocalProvider(
             LocalAppDialogs provides dialogs,
             LocalPlayerSheet provides playerSheet,

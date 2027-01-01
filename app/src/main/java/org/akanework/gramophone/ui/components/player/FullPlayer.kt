@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Equalizer
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.AlarmOff
 import androidx.compose.material.icons.outlined.AlarmOn
@@ -417,6 +418,11 @@ private fun OverflowButton(
                     R.string.timer,
                 ) { open(PlayerDialog.Timer) }
                 OverflowItem(Icons.Outlined.Speed, R.string.playback_speed) { open(PlayerDialog.Speed) }
+                if (Flags.FORMAT_INFO_DIALOG) {
+                    OverflowItem(Icons.Outlined.Equalizer, R.string.audio_signal_chain) {
+                        open(PlayerDialog.SignalChain)
+                    }
+                }
             }
         }
     }

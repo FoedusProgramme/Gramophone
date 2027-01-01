@@ -51,6 +51,7 @@ internal class NowPlayingServiceBridge(
     private val updateLyrics: (SemanticLyrics?) -> Unit,
     private val onTimerChanged: (active: Boolean) -> Unit,
     private val onFormatChanged: (AudioFormatDetector.AudioFormats?) -> Unit,
+    private val refreshFormatOnConnect: () -> Boolean,
     private val onQualityChanged: (iconRes: Int?, text: String?) -> Unit,
 ) : SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -71,15 +72,7 @@ internal class NowPlayingServiceBridge(
                 GramophonePlaybackService.SERVICE_GET_LYRICS ->
                     updateLyrics(instance?.getLyrics())
 
-                GramophonePlaybackService.SERVICE_GET_AUDIO_FORMAT -> {
-                    currentFormat = instance?.getAudioFormat()
-                    onFormatChanged(currentFormat)
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-                        !handler.hasCallbacks(formatUpdateRunnable)
-                    ) {
-                        handler.postDelayed(formatUpdateRunnable, 300)
-                    }
-                }
+                GramophonePlaybackService.SERVICE_GET_AUDIO_FORMAT -> refreshAudioFormat()
 
                 else -> return@addCallback Futures.immediateFuture(
                     SessionResult(SessionError.ERROR_NOT_SUPPORTED)
@@ -90,6 +83,7 @@ internal class NowPlayingServiceBridge(
         controller.addControllerCallback(lifecycle) { instance, _ ->
             updateLyrics(instance.getLyrics())
             updateTimer(instance)
+            if (refreshFormatOnConnect()) refreshAudioFormat()
         }
     }
 
@@ -98,6 +92,17 @@ internal class NowPlayingServiceBridge(
     private fun updateTimer(player: MediaController?) {
         val timer = player?.getTimer()
         onTimerChanged(timer?.first != null || timer?.second == true)
+    }
+
+    /** Fetch once when opening the details pane, even if the quality badge is disabled. */
+    fun refreshAudioFormat() {
+        currentFormat = instance?.getAudioFormat()
+        onFormatChanged(currentFormat)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            !handler.hasCallbacks(formatUpdateRunnable)
+        ) {
+            handler.postDelayed(formatUpdateRunnable, 300)
+        }
     }
 
     fun release() {
