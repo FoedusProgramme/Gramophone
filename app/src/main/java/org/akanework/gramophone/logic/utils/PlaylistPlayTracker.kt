@@ -82,6 +82,21 @@ object PlaylistPlayTracker {
         }
     }.distinctUntilChanged()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeChanges(context: Context): Flow<Unit> = callbackFlow {
+        val preferences = preferences(context)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key.startsWith(PLAY_COUNT_PREFIX) || key.startsWith(LAST_PLAYED_PREFIX)) {
+                trySend(Unit)
+            }
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose {
+            preferences.unregisterOnSharedPreferenceChangeListener(listener)
+        }
+    }
+
     private fun readStats(
         preferences: SharedPreferences,
         playCountKey: String,

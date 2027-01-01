@@ -57,23 +57,33 @@
             android:title="@string/sort_by_size"
             app:showAsAction="never" />
         <item
-            android:id="@+id/add_date"
+            android:id="@+id/play_count"
             android:orderInCategory="9"
+            android:title="@string/sort_by_play_count"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/last_played"
+            android:orderInCategory="10"
+            android:title="@string/sort_by_last_played"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/add_date"
+            android:orderInCategory="11"
             android:title="@string/sort_by_add_date"
             app:showAsAction="never" />
         <item
             android:id="@+id/release_date"
-            android:orderInCategory="10"
+            android:orderInCategory="12"
             android:title="@string/sort_by_release_date"
             app:showAsAction="never" />
         <item
             android:id="@+id/mod_date"
-            android:orderInCategory="11"
+            android:orderInCategory="13"
             android:title="@string/sort_by_modified_date"
             app:showAsAction="never" />
         <item
             android:id="@+id/file_path"
-            android:orderInCategory="12"
+            android:orderInCategory="14"
             android:title="@string/sort_by_file_path"
             app:showAsAction="never" />
     </group>

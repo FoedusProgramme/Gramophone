@@ -46,6 +46,8 @@ class Sorter<T>(
         open fun getAlbumYear(item: T): Int? = throw UnsupportedOperationException()
         open fun getSize(item: T): Int = throw UnsupportedOperationException()
         open fun getAlbumSize(item: T): Int = throw UnsupportedOperationException()
+        open fun getPlayCount(item: T): Long = throw UnsupportedOperationException()
+        open fun getLastPlayedTimestamp(item: T): Long = throw UnsupportedOperationException()
         open fun getAddDate(item: T): Long = throw UnsupportedOperationException()
         open fun getReleaseDate(item: T): Long = throw UnsupportedOperationException()
         open fun getModifiedDate(item: T): Long = throw UnsupportedOperationException()
@@ -100,6 +102,8 @@ class Sorter<T>(
         ByAlbumYearDescending, ByAlbumYearAscending,
         BySizeDescending, BySizeAscending,
         ByAlbumSizeDescending, ByAlbumSizeAscending,
+        ByPlayCountDescending, ByPlayCountAscending,
+        ByLastPlayedDescending, ByLastPlayedAscending,
         NaturalOrder, NaturalOrderDescending, ByAddDateDescending, ByAddDateAscending,
         ByReleaseDateDescending, ByReleaseDateAscending,
         ByModifiedDateDescending, ByModifiedDateAscending,
@@ -127,6 +131,10 @@ class Sorter<T>(
                 BySizeAscending -> BySizeDescending
                 ByAlbumSizeDescending -> ByAlbumSizeAscending
                 ByAlbumSizeAscending -> ByAlbumSizeDescending
+                ByPlayCountDescending -> ByPlayCountAscending
+                ByPlayCountAscending -> ByPlayCountDescending
+                ByLastPlayedDescending -> ByLastPlayedAscending
+                ByLastPlayedAscending -> ByLastPlayedDescending
                 NaturalOrder -> NaturalOrderDescending
                 NaturalOrderDescending -> NaturalOrder
                 ByAddDateDescending -> ByAddDateAscending
@@ -299,6 +307,34 @@ class Sorter<T>(
                 )
             }
 
+            Type.ByPlayCountDescending -> {
+                SupportComparator.createInversionComparator(
+                    compareBy { sortingHelper.getPlayCount(it) }, true,
+                    getComparatorNoReverse(Type.ByTitleAscending)
+                )
+            }
+
+            Type.ByPlayCountAscending -> {
+                SupportComparator.createInversionComparator(
+                    compareBy { sortingHelper.getPlayCount(it) }, false,
+                    getComparatorNoReverse(Type.ByTitleAscending)
+                )
+            }
+
+            Type.ByLastPlayedDescending -> {
+                SupportComparator.createInversionComparator(
+                    compareBy { sortingHelper.getLastPlayedTimestamp(it) }, true,
+                    getComparatorNoReverse(Type.ByTitleAscending)
+                )
+            }
+
+            Type.ByLastPlayedAscending -> {
+                SupportComparator.createInversionComparator(
+                    compareBy { sortingHelper.getLastPlayedTimestamp(it) }, false,
+                    getComparatorNoReverse(Type.ByTitleAscending)
+                )
+            }
+
             Type.ByAddDateDescending -> {
                 SupportComparator.createInversionComparator(
                     compareBy { sortingHelper.getAddDate(it) }, true
@@ -416,6 +452,14 @@ class Sorter<T>(
 
             Type.ByAlbumSizeAscending, Type.ByAlbumSizeDescending -> {
                 sortingHelper.getAlbumSize(item).toString()
+            }
+
+            Type.ByPlayCountAscending, Type.ByPlayCountDescending -> {
+                sortingHelper.getPlayCount(item).toString()
+            }
+
+            Type.ByLastPlayedAscending, Type.ByLastPlayedDescending -> {
+                null
             }
 
             Type.ByDiscAndTrack, Type.ByDiscAndTrackDescending -> {

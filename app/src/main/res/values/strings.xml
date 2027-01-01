@@ -67,6 +67,8 @@
     <string name="light">Light</string>
     <!-- Sort albums/playlists/etc by size (how many songs are in there) -->
     <string name="sort_by_size">Size</string>
+    <string name="sort_by_play_count">Play count</string>
+    <string name="sort_by_last_played">Last played</string>
     <!-- Sort songs/albums/etc by name (A-Z) -->
     <string name="sort_by_name">Name</string>
     <!-- Sort songs/albums/etc by artist (A-Z) -->
