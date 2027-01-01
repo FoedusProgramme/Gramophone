@@ -94,13 +94,15 @@ data class PlayerSheetSavedState(
     val positionMs: Long,
     val durationMs: Long,
     val lyricsVisible: Boolean,
+    val signalChainVisible: Boolean = false,
 ) {
     companion object {
         val Saver: Saver<PlayerSheetSavedState, Any> = listSaver(
-            save = { listOf(it.expanded, it.positionMs, it.durationMs, it.lyricsVisible) },
+            save = { listOf(it.expanded, it.positionMs, it.durationMs, it.lyricsVisible, it.signalChainVisible) },
             restore = {
                 PlayerSheetSavedState(
                     it[0] as Boolean, it[1] as Long, it[2] as Long, it.getOrNull(3) as? Boolean ?: false,
+                    it.getOrNull(4) as? Boolean ?: false,
                 )
             },
         )
@@ -174,6 +176,13 @@ class PlayerSheetController internal constructor(
     var active by mutableStateOf(false)
         private set
 
+    internal var signalChainVisible by mutableStateOf(restored?.signalChainVisible == true)
+        private set
+
+    internal fun closeSignalChain() {
+        signalChainVisible = false
+    }
+
     /** Whether the top page wants the mini player. It shows while there's something to play. */
     var visible = false
         set(value) {
@@ -244,6 +253,7 @@ class PlayerSheetController internal constructor(
             updateLyrics = { lyrics.lyrics = it },
             onTimerChanged = { playerState.timerActive = it },
             onFormatChanged = { playerState.audioFormat = it },
+            refreshFormatOnConnect = { signalChainVisible },
             onQualityChanged = { icon, text ->
                 playerState.qualityIcon = icon
                 playerState.qualityText = text
@@ -312,7 +322,10 @@ class PlayerSheetController internal constructor(
             setTimer = { d, eos -> instance?.setTimer(d, eos) },
             getBool = { key, def -> prefs.getBooleanStrict(key, def) },
             putBool = { key, value -> prefs.edit { putBoolean(key, value) } },
-            audioFormat = { playerState.audioFormat },
+            openSignalChain = {
+                service.refreshAudioFormat()
+                signalChainVisible = true
+            },
         )
     }
 
@@ -328,6 +341,7 @@ class PlayerSheetController internal constructor(
         positionMs = clock.positionMs,
         durationMs = clock.durationMs,
         lyricsVisible = lyrics.visible,
+        signalChainVisible = signalChainVisible,
     )
 
     /** Shows the sheet on a page that wants it while there's something to play, or hides it. */

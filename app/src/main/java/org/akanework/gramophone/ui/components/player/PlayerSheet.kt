@@ -155,7 +155,7 @@ class PlayerSheetPlayerState(
     var qualityIcon by mutableStateOf<Int?>(null)
     var qualityText by mutableStateOf<String?>(null)
 
-    /** The playback path the service last reported, shown in the audio signal chain dialog. */
+    /** The playback path the service last reported, shown in the audio signal chain pane. */
     var audioFormat by mutableStateOf<AudioFormatDetector.AudioFormats?>(null)
 }
 

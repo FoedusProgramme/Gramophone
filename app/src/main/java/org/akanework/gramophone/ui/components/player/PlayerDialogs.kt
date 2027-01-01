@@ -46,6 +46,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +64,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.materialkolor.ktx.animateColorScheme
 import org.akanework.gramophone.R
-import org.akanework.gramophone.logic.utils.AudioFormatDetector
 import org.akanework.gramophone.ui.components.player.PlayerUtilities.SPEED_MAX
 import org.akanework.gramophone.ui.components.player.PlayerUtilities.SPEED_MIN
 import org.akanework.gramophone.ui.components.player.PlayerUtilities.SPEED_STEPS
@@ -83,8 +83,7 @@ class PlayerDialogCallbacks(
     val setTimer: (durationMs: Int, eos: Boolean) -> Unit,
     val getBool: (key: String, def: Boolean) -> Boolean,
     val putBool: (key: String, value: Boolean) -> Unit,
-    /** The playback path the service last reported. Snapshot state, so the dialog follows it. */
-    val audioFormat: () -> AudioFormatDetector.AudioFormats?,
+    val openSignalChain: () -> Unit,
 )
 
 @Composable
@@ -95,6 +94,13 @@ fun PlayerDialogs(
     onDismiss: () -> Unit,
 ) {
     if (dialog == null) return
+    if (dialog == PlayerDialog.SignalChain) {
+        LaunchedEffect(callbacks) {
+            onDismiss()
+            callbacks.openSignalChain()
+        }
+        return
+    }
     MaterialTheme(
         colorScheme = animateColorScheme(scheme),
         typography = MaterialTheme.typography,
@@ -103,30 +109,9 @@ fun PlayerDialogs(
         when (dialog) {
             PlayerDialog.Speed -> SpeedDialog(callbacks, onDismiss)
             PlayerDialog.Timer -> TimerDialog(callbacks, onDismiss)
-            PlayerDialog.SignalChain -> SignalChainDialog(callbacks, onDismiss)
+            PlayerDialog.SignalChain -> Unit
         }
     }
-}
-
-/** The formats, sample rates and devices the audio goes through, from the file to the output. */
-@Composable
-private fun SignalChainDialog(cb: PlayerDialogCallbacks, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val format = cb.audioFormat()
-    val chain = remember(format) { format?.prettyToString(context) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.audio_signal_chain)) },
-        text = {
-            Text(
-                chain ?: stringResource(R.string.audio_not_initialized),
-                Modifier.verticalScroll(rememberScrollState()),
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) }
-        },
-    )
 }
 
 @Composable
